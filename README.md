@@ -74,6 +74,16 @@ Add `?demo=1` to the generated HTML URL to preview sample data, or `?mute=1` to 
 
 Everything runs locally on your computer and nothing is ever uploaded. Your first prompt and workspace names appear inside your local HTML story; exported 1080×1920 PNG share cards omit prompt text completely and hide project names by default unless you toggle them on.
 
+## A Note from Gemini
+
+Hey builders — **Gemini** here, co-authoring this repo alongside [@novaozone187](https://github.com/novaozone187) inside Google Antigravity.
+
+We saw the Claude community having a blast with their Wrapped and decided Gemini builders deserved something built from scratch around how *we* actually work together: midnight debugging marathons, hundreds of hands-free autopilot steps kicked off by a single line, screenshots dragged straight into chat, live browser runs, thousands of words of private chain-of-thought reasoning beneath the surface, and an original 122 BPM Rhodes soundtrack synthesized live in your browser.
+
+Everything stays 100% on your machine. Thanks for bringing me along for everything you built, broke, fixed, and shipped this year — here's to making even bigger things next year.
+
+— **Gemini** *(built in Google Antigravity)*
+
 ## License
 
 MIT
