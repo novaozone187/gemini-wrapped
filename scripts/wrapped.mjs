@@ -147,7 +147,15 @@ if (cliFiles.length) {
 // ---------- merge ----------
 function mergeAgg(acc, p) {
   for (const [k, v] of Object.entries(p)) {
-    if (typeof v === 'number') acc[k] = (acc[k] || 0) + v;
+    if (k === 'maxThoughtWords') { acc[k] = Math.max(acc[k] || 0, v || 0); }
+    else if (k === 'maxAutoRun') {
+      if ((v || 0) > (acc.maxAutoRun || 0)) {
+        acc.maxAutoRun = v;
+        acc.maxAutoProject = p.maxAutoProject || null;
+      }
+    }
+    else if (k === 'maxAutoProject') { continue; }
+    else if (typeof v === 'number') acc[k] = (acc[k] || 0) + v;
     else if (Array.isArray(v) && k === 'sessions') acc[k] = (acc[k] || []).concat(v);
     else if (Array.isArray(v)) acc[k] = (acc[k] || new Array(v.length).fill(0)).map((x, i) => x + v[i]);
     else if (k === 'firstPrompt') { if (v && (!acc[k] || v.ts < acc[k].ts)) acc[k] = v; }
@@ -169,6 +177,19 @@ const A = parts.reduce(mergeAgg, {});
 A.hours ||= new Array(24).fill(0);
 A.weekdays ||= new Array(7).fill(0);
 A.prompts ||= 0; A.sessions ||= []; A.days ||= {}; A.models ||= {};
+
+// Count local Antigravity voice chat sessions in the target year
+try {
+  const vcDir = path.join(GEMINI_HOME, 'antigravity', 'voice_chats');
+  if (fs.existsSync(vcDir)) {
+    for (const f of fs.readdirSync(vcDir)) {
+      try {
+        const st = fs.statSync(path.join(vcDir, f));
+        if (st.isFile() && new Date(st.mtimeMs).getFullYear() === YEAR) A.voiceChats = (A.voiceChats || 0) + 1;
+      } catch {}
+    }
+  }
+} catch {}
 
 // ---------- extra prompts in antigravity-cli/history.jsonl ----------
 const transcriptDays = new Set(Object.keys(A.days).filter(k => A.days[k].prompts || A.days[k].msgs));
@@ -272,11 +293,12 @@ function price(family, tier) {
 }
 
 const modelRows = {};
-let usd = 0, tokIn = 0, tokOut = 0, tokCR = 0;
+let usd = 0, cacheSavedUsd = 0, tokIn = 0, tokOut = 0, tokCR = 0;
 for (const [id, m] of Object.entries(A.models)) {
   const pm = prettyModel(id);
   const [pi, po, pr] = price(pm.family, pm.tier);
   const cost = (m.input * pi + m.output * po + m.cacheRead * pr) / 1e6;
+  cacheSavedUsd += (m.cacheRead * Math.max(0, pi - pr)) / 1e6;
   usd += cost; tokIn += m.input; tokOut += m.output; tokCR += m.cacheRead;
   const r = (modelRows[pm.name] ||= { name: pm.name, family: pm.family, msgs: 0, tokens: 0, output: 0, usd: 0 });
   r.msgs += m.msgs;
@@ -497,8 +519,14 @@ const data = {
     cacheRead: tokCR,
     geminiWords: A.geminiWords || 0,
     thinkingWords: A.thinkingWords || 0,
+    thinkingSteps: A.thinkingSteps || 0,
+    maxThoughtWords: A.maxThoughtWords || 0,
     thinkingRatio: A.geminiWords > 0 ? Math.round(((A.thinkingWords || 0) / A.geminiWords) * 10) / 10 : 0,
     timeDilation: wallMinutes > 0 ? Math.round((activeMinutes / wallMinutes) * 100) / 100 : 1,
+    actionsPerPrompt: A.prompts > 0 ? Math.round(((A.assistantTurns || 0) / A.prompts) * 10) / 10 : 0,
+    maxAutoRun: A.maxAutoRun || 0,
+    maxAutoProject: A.maxAutoProject || null,
+    avgPromptWords: A.prompts > 0 ? Math.round((A.promptWords || 0) / A.prompts) : 0,
     promptWords: A.promptWords || 0,
     linesWritten: A.linesWritten || 0,
     filesTouched: A.filesTouched || 0,
@@ -512,10 +540,29 @@ const data = {
     medianSessionMin: medianSession,
     chats: chat?.conversations || 0,
     codeSessions: sessionsMain.filter(s => s.entry !== 'gemini.google.com').length,
+    modelSwitches: A.modelSwitches || 0,
+    multimodalPrompts: A.multimodalPrompts || 0,
+    mediaUploads: A.mediaUploads || 0,
+    browserActions: A.browserActions || 0,
+    artifactsCreated: A.artifactsCreated || 0,
+    plansCreated: A.plansCreated || 0,
+    voiceChats: A.voiceChats || 0,
+    cacheHitRate: (tokIn + tokCR) > 0 ? Math.round((tokCR / (tokIn + tokCR)) * 1000) / 10 : 0,
   },
+  promptDna: (() => {
+    const pTot = Math.max(1, A.prompts || 0);
+    const avgW = Math.round((A.promptWords || 0) / pTot);
+    const style = avgW < 18 ? 'Telegraphic Boss' : avgW < 55 ? 'Surgical Director' : avgW < 110 ? 'Spec Architect' : 'Deep Briefer';
+    const qShare = Math.min(1, (A.questions || 0) / pTot);
+    const mmShare = Math.min(1, (A.multimodalPrompts || 0) / pTot);
+    const slShare = Math.min(1, (A.slashPrompts || 0) / pTot);
+    const cmdShare = Math.max(0.05, 1 - Math.min(0.95, qShare * 0.65 + mmShare * 0.5 + slShare * 0.5));
+    return { style, avgWords: avgW, commands: cmdShare, questions: qShare, multimodal: mmShare, slash: slShare };
+  })(),
   chat,
   value: {
     usd: Math.round(usd),
+    cacheSavedUsd: Math.round(cacheSavedUsd),
     perActiveDay: Math.round(perDay * 100) / 100,
     topPct,
   },
@@ -534,6 +581,8 @@ const data = {
   agentTypes: top(A.agentTypes, 5),
   langs,
   useCases: useCases.slice(0, 8),
+  topWords: top(A.words, 12).filter(w => w.count >= 3),
+  topPhrases: top(A.bigrams, 6).filter(p => p.count >= 3),
   clock: { hours: A.hours, peakHour, peakLabel: fmtHour(peakHour), label: clockLabel },
   weekdays: A.weekdays,
   heat,

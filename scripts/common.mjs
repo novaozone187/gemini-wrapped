@@ -61,6 +61,7 @@ export function newAgg() {
     models: {},               // model -> { msgs, input, output, cacheRead, cacheWrite }
     modelMonths: {},          // YYYY-MM -> { model -> msgs }
     tools: {}, skills: {}, slash: {}, mcp: {}, agentTypes: {}, langs: {},
+    words: {}, bigrams: {},   // signature vocabulary & 2-word phrases
     hours: new Array(24).fill(0), weekdays: new Array(7).fill(0),
     days: {},                 // YYYY-MM-DD -> { prompts, msgs, minutes, tokens, sessions }
     sessions: [],
@@ -68,7 +69,10 @@ export function newAgg() {
     please: 0, thanks: 0, sorry: 0, swears: 0, pushback: 0, allCaps: 0, questions: 0, wow: 0,
     interrupts: 0, overloaded: 0, checkpoints: 0,
     goodCatch: 0, absolutelyRight: 0, greatQuestion: 0,
-    geminiWords: 0, thinkingWords: 0, assistantTurns: 0,
+    geminiWords: 0, thinkingWords: 0, thinkingSteps: 0, maxThoughtWords: 0, assistantTurns: 0,
+    maxAutoRun: 0, maxAutoProject: null,
+    multimodalPrompts: 0, mediaUploads: 0, modelSwitches: 0,
+    browserActions: 0, artifactsCreated: 0, plansCreated: 0, voiceChats: 0,
     gitCommits: 0, gitPushes: 0, webSearches: 0, webFetches: 0, subagentsSpawned: 0, todoUpdates: 0,
     linesWritten: 0, filesTouched: 0,
     entrypoints: {}, versions: {},
@@ -76,7 +80,31 @@ export function newAgg() {
   };
 }
 
-// Counts one human prompt into the aggregate: words, receipts, questions, and ALL CAPS.
+const STOP_WORDS = new Set([
+  // English function words & ultra-common filler
+  'the','and','for','that','this','with','you','your','have','from','are','was','were','been','will','would','could','should',
+  'can','cant','cannot','not','but','what','when','where','which','who','how','why','all','any','some','one','two','more','most',
+  'just','also','like','into','about','than','then','them','they','their','there','these','those','here','only','very','much',
+  'make','made','want','need','get','got','use','using','used','add','set','see','look','looks','let','lets','give','take','put',
+  'know','think','going','well','really','still','right','now','new','same','other','each','both','over','after','before','back',
+  'out','off','down','way','does','did','done','dont','doesnt','didnt','isnt','arent','wont','thats','its','ive','ill','im','youre',
+  'were','theyre','hes','shes','lets','please','thanks','thank','yes','yeah','yep','nope','okay','hey','hello','hi','sure','good',
+  'bit','lot','thing','things','stuff','something','anything','everything','nothing','maybe','actually','basically','probably',
+  'first','last','next','work','working','works','try','trying','keep','change','check','run','running','start','stop','open',
+  'our','too','own','few','via','per','etc','his','her','him','she','whom','had','has','yet','nor','may','might','must','even',
+  'ever','many','every','such','else','onto','upon','under','through','between','during','while','again','once','since','until',
+  'without','within','across','around','behind','below','above','already','always','never','better','best','big','small','full',
+  'use','lets','dont','wont','cant','shouldnt','wouldnt','couldnt','please','thanks','actually','literally','basically',
+  // Common code / path / URL noise
+  'http','https','www','com','org','net','html','css','tsx','jsx','json','mjs','cjs','txt','png','jpg','svg','pdf','zip',
+  'src','app','dist','build','node','npm','npx','git','true','false','null','undefined','const','var','function','return',
+  'import','export','default','class','async','await','void','string','number','boolean','object','array','type','file','files',
+  'folder','path','line','lines','code','error','errors','users','user','desktop','documents','downloads','github','gemini',
+  // Common German filler (for bilingual prompts)
+  'und','der','die','das','ein','eine','ich','wir','du','sie','ist','sind','nicht','mit','auf','für','von','zu','aber','auch','noch','oder','wenn','wie','was','mal','halt','schon','kann','bitte','danke',
+]);
+
+// Counts one human prompt into the aggregate: words, receipts, questions, ALL CAPS, and signature vocabulary.
 export function scorePrompt(A, prompt) {
   const words = wordCount(prompt);
   A.promptWords += words;
@@ -90,6 +118,30 @@ export function scorePrompt(A, prompt) {
   if (prompt.includes('?')) A.questions++;
   const letters = prompt.replace(/[^A-Za-z]/g, '');
   if (letters.length >= 12 && letters.replace(/[^A-Z]/g, '').length / letters.length > 0.75) A.allCaps++;
+
+  // Extract signature vocabulary & 2-word phrases (strip code blocks, URLs, file paths)
+  const cleaned = low
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/https?:\/\/\S+/g, ' ')
+    .replace(/[a-z]:\\[^\s]+/gi, ' ')
+    .replace(/(?:\/[\w.-]+){2,}/g, ' ');
+  const tokens = cleaned.match(/[a-z][a-z'-]{2,22}/g) || [];
+  let prevTok = null;
+  for (let i = 0; i < Math.min(tokens.length, 160); i++) {
+    const tok = tokens[i].replace(/^['-]+|['-]+$/g, '');
+    if (tok.length < 3 || /^\d+$/.test(tok)) { prevTok = null; continue; }
+    const norm = tok.replace(/'/g, '');
+    if (!STOP_WORDS.has(norm) && !STOP_WORDS.has(tok)) {
+      if (Object.keys(A.words).length < 6000 || A.words[tok]) inc(A.words, tok);
+      if (prevTok && prevTok !== tok) {
+        const bg = `${prevTok} ${tok}`;
+        if (Object.keys(A.bigrams).length < 4000 || A.bigrams[bg]) inc(A.bigrams, bg);
+      }
+      prevTok = tok;
+    } else {
+      prevTok = null;
+    }
+  }
   return words;
 }
 

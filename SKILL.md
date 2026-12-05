@@ -13,7 +13,7 @@ description: >-
 
 # Gemini Wrapped
 
-One command turns a person's local Gemini & Antigravity history into an interactive 9:16 story: bespoke slides (optical Gemini prism cover, Thinking Iceberg, monthly model evolution, workspace folder tabs, 24h watch dial, thermal receipt roll, and collector persona card) scored by an original live WebAudio soundtrack, ending with a privacy-safe 1080×1920 PNG share card. Everything stays local on the user's computer—no API key, no `npm install`, no upload.
+One command turns a person's local Gemini & Antigravity history into an interactive 9:16 story: optical Gemini prism cover, Hands-Free Autopilot quiz & peak streak, Thinking Iceberg + deepest single thought, Multimodal Studio (uploads, browser runs, plans, voice chats), Most Said Words & catchphrases, Prompting DNA & model gear shifts, monthly model evolution, Photographic Memory context-cache savings, workspace folder tabs, 24h watch dial, thermal receipt roll, and collector persona card—scored by an original live WebAudio soundtrack and ending with a privacy-safe 1080×1920 PNG share card. Everything stays local on the user's computer—no API key, no `npm install`, no upload.
 
 It reads up to three sources:
 

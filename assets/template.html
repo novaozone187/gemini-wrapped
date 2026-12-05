@@ -361,6 +361,56 @@ body{display:grid;place-items:center}
   flex:1;
 }
 
+/* Multimodal 2x2 studio tiles */
+.mm-grid{display:grid;grid-template-columns:1fr 1fr;gap:2.6cqw;margin-top:3.8cqw}
+.mm-tile{
+  border-radius:3.6cqw;
+  padding:4.2cqw 3.8cqw;
+  background:rgba(255,255,255,.1);
+  border:1px solid rgba(255,255,255,.18);
+  display:flex;
+  flex-direction:column;
+  gap:1cqw;
+}
+.mm-tile b{font-family:var(--display);font-weight:900;font-size:10.5cqw;line-height:.9;font-variant-numeric:tabular-nums}
+.mm-tile span{font:700 2.5cqw/1.25 var(--mono);text-transform:uppercase;opacity:.88}
+.mm-tile small{font-size:3.1cqw;opacity:.82;margin-top:auto;padding-top:.8cqw}
+
+/* Signature Vocabulary Word Wall */
+.word-hero{
+  font-family:var(--display);
+  font-weight:900;
+  font-size:16.5cqw;
+  line-height:.9;
+  letter-spacing:-.03em;
+  text-transform:uppercase;
+  word-break:break-word;
+}
+.word-wall{display:flex;flex-wrap:wrap;gap:1.8cqw;margin-top:3.2cqw;align-items:baseline}
+.word-pill{
+  padding:1.8cqw 3.2cqw;
+  border-radius:999px;
+  font-family:var(--display);
+  font-weight:800;
+  display:inline-flex;
+  align-items:baseline;
+  gap:1.4cqw;
+  line-height:1;
+}
+.word-pill small{font:700 2.3cqw/1 var(--mono);opacity:.72}
+.phrase-list{display:flex;flex-direction:column;gap:1.6cqw;margin-top:2.8cqw;padding-top:2.6cqw;border-top:1px solid color-mix(in oklab, currentColor 22%, transparent)}
+.phrase-row{display:flex;justify-content:space-between;align-items:baseline;gap:2cqw;font:700 3.2cqw/1.2 var(--mono)}
+
+/* Dual stat strip */
+.stat-pair{display:grid;grid-template-columns:1fr 1fr;gap:2.6cqw;margin-top:3.4cqw}
+.stat-box{
+  border-radius:3.2cqw;
+  padding:3.6cqw 3.8cqw;
+  background:color-mix(in oklab, currentColor 11%, transparent);
+}
+.stat-box b{display:block;font-family:var(--display);font-weight:900;font-size:8.6cqw;line-height:.95;font-variant-numeric:tabular-nums}
+.stat-box span{display:block;font:700 2.3cqw/1.25 var(--mono);text-transform:uppercase;opacity:.78;margin-top:.8cqw}
+
 /* Bars & Rankings */
 .bars-list{display:flex;flex-direction:column;gap:2.4cqw}
 .brow{display:grid;grid-template-columns:31cqw 1fr 12cqw;align-items:center;gap:2.2cqw}
@@ -633,7 +683,7 @@ body{display:grid;place-items:center}
 "use strict";
 
 /* ============================== generic sample data (?demo=1) ============================== */
-const DEMO = {"year":2026,"name":"Alex","coverage":{"firstDay":"2026-01-11","lastDay":"2026-12-03","partial":false},"totals":{"sessions":318,"prompts":4610,"replies":41200,"activeHours":284,"minutes":17040,"geminiHours":396,"activeDays":164,"longestStreak":27,"streakEnd":"2026-05-18","tokens":8420000000,"input":164000000,"output":34800000,"cacheRead":8221200000,"geminiWords":1260000,"thinkingWords":3540000,"thinkingRatio":2.8,"timeDilation":1.39,"promptWords":138000,"linesWritten":348000,"filesTouched":3290,"subagents":312,"commits":342,"pushes":180,"webSearches":520,"webFetches":74,"toolCalls":64200,"projects":16,"medianSessionMin":26,"chats":0,"codeSessions":318},"value":{"usd":1180,"perActiveDay":12.4,"topPct":15},"models":[{"name":"Gemini 4 Hydrogen","msgs":19200,"share":0.47,"usd":610},{"name":"Gemini 3.8 Flash","msgs":13400,"share":0.33,"usd":260},{"name":"Gemini 4 Neon","msgs":5200,"share":0.13,"usd":195},{"name":"Gemini 4 Carbon","msgs":2100,"share":0.05,"usd":80},{"name":"Gemini 3.6 Flash","msgs":1300,"share":0.02,"usd":35}],"modelTimeline":[{"month":"2026-02","top":"Gemini 3 Flash","share":0.76,"msgs":1900},{"month":"2026-05","top":"Gemini 3.8 Flash","share":0.68,"msgs":6800},{"month":"2026-08","top":"Gemini 3.8 Flash","share":0.61,"msgs":9400},{"month":"2026-10","top":"Gemini 4 Neon","share":0.52,"msgs":8200},{"month":"2026-12","top":"Gemini 4 Hydrogen","share":0.84,"msgs":10400}],"projects":[{"name":"launch-studio","hours":118.4,"sessions":82,"prompts":1480},{"name":"api-worker","hours":64.2,"sessions":51,"prompts":860},{"name":"docs-engine","hours":41.5,"sessions":36,"prompts":510},{"name":"cli-toolkit","hours":24.8,"sessions":21,"prompts":280},{"name":"notes-app","hours":14.2,"sessions":12,"prompts":140}],"skills":[{"name":"frontend-craft","count":72},{"name":"web-guidance","count":54},{"name":"code-audit","count":38},{"name":"db-migrations","count":21},{"name":"deploy-check","count":15}],"slash":[{"name":"plan","count":29},{"name":"grill-me","count":21},{"name":"goal","count":14},{"name":"boost","count":9}],"tools":[{"name":"Read File","count":22400},{"name":"Run Command","count":17600},{"name":"Edit File","count":10900},{"name":"Write File","count":4800},{"name":"Grep Search","count":3200},{"name":"MCP","count":2100}],"mcp":[{"name":"github","count":820},{"name":"vercel","count":540},{"name":"postgres","count":390}],"agentTypes":[{"name":"explorer","count":124},{"name":"browser","count":86},{"name":"reviewer","count":52}],"langs":[{"name":"TypeScript","share":0.44},{"name":"Python","share":0.23},{"name":"JavaScript","share":0.13},{"name":"CSS","share":0.09},{"name":"Markdown","share":0.07},{"name":"Shell","share":0.04}],"useCases":[{"name":"Building apps & sites","share":0.45},{"name":"Fixing bugs","share":0.18},{"name":"Automation & agents","share":0.14},{"name":"Design & media","share":0.11},{"name":"DevOps & setup","share":0.07},{"name":"Research & learning","share":0.05}],"clock":{"hours":[26,10,4,1,1,2,9,38,145,280,360,390,310,350,420,440,390,320,280,310,395,465,340,120],"peakHour":21,"peakLabel":"9 PM","label":"Night Owl"},"weekdays":[380,680,820,760,910,610,450],"heat":{},"biggestDay":{"date":"2026-08-19","prompts":162,"hours":8.6,"geminiHours":14.1,"sessions":8},"longestSession":{"project":"launch-studio","minutes":412,"date":"2026-10-14","prompts":78},"receipts":{"goodCatch":24,"absolutelyRight":6,"please":118,"thanks":84,"sorry":8,"swears":12,"pushback":52,"interrupts":28,"overloaded":96,"checkpoints":178,"allCaps":7,"questions":1090,"wow":39},"firstPrompt":{"date":"2026-01-11","text":"help me design a fast local-first developer CLI with live previews","project":"launch-studio"},"personality":{"key":"architect","name":"The Architect","tagline":"You came to build, and you built a lot.","desc":"Most of your Gemini time went into creating things: new files, big edits, whole systems. You think in blueprints and let Gemini lay the bricks.","colors":["#0F4CFF","#6BE4FF"],"runnerUp":"The Shipper","code":"BDOM","legend":[{"letter":"B","word":"Builder"},{"letter":"D","word":"Delegator"},{"letter":"O","word":"Owl"},{"letter":"M","word":"Marathon"}],"traits":[{"label":"Builder","value":.72},{"label":"Night owl","value":.48},{"label":"Orchestrator","value":.58},{"label":"Marathoner","value":.44}]}};
+const DEMO = {"year":2026,"name":"Alex","coverage":{"firstDay":"2026-01-11","lastDay":"2026-12-03","partial":false},"totals":{"sessions":318,"prompts":4610,"replies":41200,"activeHours":284,"minutes":17040,"geminiHours":396,"activeDays":164,"longestStreak":27,"streakEnd":"2026-05-18","tokens":8420000000,"input":164000000,"output":34800000,"cacheRead":8221200000,"geminiWords":1260000,"thinkingWords":3540000,"thinkingSteps":14200,"maxThoughtWords":4280,"thinkingRatio":2.8,"timeDilation":1.39,"actionsPerPrompt":18.4,"maxAutoRun":194,"maxAutoProject":"launch-studio","avgPromptWords":42,"promptWords":138000,"linesWritten":348000,"filesTouched":3290,"subagents":312,"commits":342,"pushes":180,"webSearches":520,"webFetches":74,"toolCalls":64200,"projects":16,"medianSessionMin":26,"chats":0,"codeSessions":318,"modelSwitches":186,"multimodalPrompts":264,"mediaUploads":340,"browserActions":192,"artifactsCreated":245,"plansCreated":38,"voiceChats":6,"cacheHitRate":96.2},"promptDna":{"style":"Surgical Director","avgWords":42,"commands":0.74,"questions":0.21,"multimodal":0.16,"slash":0.06},"value":{"usd":1180,"cacheSavedUsd":4120,"perActiveDay":12.4,"topPct":15},"models":[{"name":"Gemini 4 Hydrogen","msgs":19200,"share":0.47,"usd":610},{"name":"Gemini 3.8 Flash","msgs":13400,"share":0.33,"usd":260},{"name":"Gemini 4 Neon","msgs":5200,"share":0.13,"usd":195},{"name":"Gemini 4 Carbon","msgs":2100,"share":0.05,"usd":80},{"name":"Gemini 3.6 Flash","msgs":1300,"share":0.02,"usd":35}],"modelTimeline":[{"month":"2026-02","top":"Gemini 3 Flash","share":0.76,"msgs":1900},{"month":"2026-05","top":"Gemini 3.8 Flash","share":0.68,"msgs":6800},{"month":"2026-08","top":"Gemini 3.8 Flash","share":0.61,"msgs":9400},{"month":"2026-10","top":"Gemini 4 Neon","share":0.52,"msgs":8200},{"month":"2026-12","top":"Gemini 4 Hydrogen","share":0.84,"msgs":10400}],"projects":[{"name":"launch-studio","hours":118.4,"sessions":82,"prompts":1480},{"name":"api-worker","hours":64.2,"sessions":51,"prompts":860},{"name":"docs-engine","hours":41.5,"sessions":36,"prompts":510},{"name":"cli-toolkit","hours":24.8,"sessions":21,"prompts":280},{"name":"notes-app","hours":14.2,"sessions":12,"prompts":140}],"skills":[{"name":"frontend-craft","count":72},{"name":"web-guidance","count":54},{"name":"code-audit","count":38},{"name":"db-migrations","count":21},{"name":"deploy-check","count":15}],"slash":[{"name":"plan","count":29},{"name":"grill-me","count":21},{"name":"goal","count":14},{"name":"boost","count":9}],"tools":[{"name":"Read File","count":22400},{"name":"Run Command","count":17600},{"name":"Edit File","count":10900},{"name":"Write File","count":4800},{"name":"Grep Search","count":3200},{"name":"MCP","count":2100}],"mcp":[{"name":"github","count":820},{"name":"vercel","count":540},{"name":"postgres","count":390}],"agentTypes":[{"name":"explorer","count":124},{"name":"browser","count":86},{"name":"reviewer","count":52}],"langs":[{"name":"TypeScript","share":0.44},{"name":"Python","share":0.23},{"name":"JavaScript","share":0.13},{"name":"CSS","share":0.09},{"name":"Markdown","share":0.07},{"name":"Shell","share":0.04}],"useCases":[{"name":"Building apps & sites","share":0.45},{"name":"Fixing bugs","share":0.18},{"name":"Automation & agents","share":0.14},{"name":"Design & media","share":0.11},{"name":"DevOps & setup","share":0.07},{"name":"Research & learning","share":0.05}],"topWords":[{"name":"design","count":184},{"name":"component","count":142},{"name":"animation","count":126},{"name":"layout","count":112},{"name":"optimize","count":98},{"name":"sidebar","count":87},{"name":"deploy","count":79},{"name":"clean","count":74},{"name":"preview","count":68}],"topPhrases":[{"name":"clean layout","count":24},{"name":"dark mode","count":19},{"name":"fast preview","count":15}],"clock":{"hours":[26,10,4,1,1,2,9,38,145,280,360,390,310,350,420,440,390,320,280,310,395,465,340,120],"peakHour":21,"peakLabel":"9 PM","label":"Night Owl"},"weekdays":[380,680,820,760,910,610,450],"heat":{},"biggestDay":{"date":"2026-08-19","prompts":162,"hours":8.6,"geminiHours":14.1,"sessions":8},"longestSession":{"project":"launch-studio","minutes":412,"date":"2026-10-14","prompts":78},"receipts":{"goodCatch":24,"absolutelyRight":6,"please":118,"thanks":84,"sorry":8,"swears":12,"pushback":52,"interrupts":28,"overloaded":96,"checkpoints":178,"allCaps":7,"questions":1090,"wow":39},"firstPrompt":{"date":"2026-01-11","text":"help me design a fast local-first developer CLI with live previews","project":"launch-studio"},"personality":{"key":"architect","name":"The Architect","tagline":"You came to build, and you built a lot.","desc":"Most of your Gemini time went into creating things: new files, big edits, whole systems. You think in blueprints and let Gemini lay the bricks.","colors":["#0F4CFF","#6BE4FF"],"runnerUp":"The Shipper","code":"BDOM","legend":[{"letter":"B","word":"Builder"},{"letter":"D","word":"Delegator"},{"letter":"O","word":"Owl"},{"letter":"M","word":"Marathon"}],"traits":[{"label":"Builder","value":.72},{"label":"Night owl","value":.48},{"label":"Orchestrator","value":.58},{"label":"Marathoner","value":.44}]}};
 (function seedDemoHeat(){const d=new Date(2026,0,11);for(let i=0;i<320;i++){const r=Math.sin(i*1.65)*.5+.5;if(r>.33){DEMO.heat[d.toISOString().slice(0,10)]=Math.round(r*60)}d.setDate(d.getDate()+1)}})();
 
 const rawText = document.getElementById('wrapped-data').textContent.trim();
@@ -1179,24 +1229,26 @@ add({
   },
 });
 
-// 5. Quiz — Quick Ballot
+// 5. Quiz — Autopilot Streak (uniquely Gemini/Antigravity) or Hours fallback
 {
-  const useHours = hours >= 5;
-  const actual = useHours ? hours : (T.prompts || 0);
+  const useAuto = (T.maxAutoRun || 0) >= 20;
+  const useHours = !useAuto && hours >= 5;
+  const actual = useAuto ? T.maxAutoRun : useHours ? hours : (T.prompts || 0);
+  const unit = useAuto ? 'steps' : useHours ? 'hrs' : 'prompts';
   const nice = n => { if (n < 10) return Math.max(1, Math.round(n)); const p = Math.pow(10, Math.floor(Math.log10(n)) - 1); return Math.round(n / p) * p; };
-  let opts = [actual, nice(actual * .4), nice(actual * 2.4)];
-  if (new Set(opts).size < 3) opts = [actual, actual + 8, Math.max(1, Math.round(actual / 3))];
+  let opts = [actual, nice(actual * .38), nice(actual * 2.2)];
+  if (new Set(opts).size < 3) opts = [actual, actual + 12, Math.max(2, Math.round(actual / 3))];
   opts = opts.map(v => ({ v, right: v === actual })).sort(() => Math.random() - .5);
   add({
     id: 'quiz', title: 'Quick check', theme: 'indigo', dur: 0, energy: 2, quiz: true,
     html: () => `
       <div class="content">
-        <h2 class="h2 a" style="--d:.1s">Quick guess: how many ${useHours ? 'hours did you spend with Gemini' : 'prompts did you send'} in ${YEAR}?</h2>
+        <h2 class="h2 a" style="--d:.1s">${useAuto ? 'Guess the longest hands-free run Gemini executed off ONE prompt.' : useHours ? `How many hours did you spend with Gemini in ${YEAR}?` : `How many prompts did you send in ${YEAR}?`}</h2>
         <div class="spacer"></div>
         <div class="ballot">
-          ${opts.map((o, i) => `<button class="choice a" type="button" style="--d:${.3 + i*.12}s" data-right="${o.right}"><span>${fmt(o.v)} ${useHours ? 'hrs' : ''}</span><span class="mark" aria-hidden="true"></span></button>`).join('')}
+          ${opts.map((o, i) => `<button class="choice a" type="button" style="--d:${.3 + i*.12}s" data-right="${o.right}"><span>${fmt(o.v)} ${unit}</span><span class="mark" aria-hidden="true"></span></button>`).join('')}
         </div>
-        <div class="h3 mt2" id="quizMsg" aria-live="polite" style="min-height:8cqw;color:#FFD736"></div>
+        <div class="h3 mt2" id="quizMsg" aria-live="polite" style="min-height:8cqw;color:#FBBC05"></div>
       </div>`,
     enter(el) {
       delete el.dataset.done;
@@ -1213,7 +1265,7 @@ add({
             if (x.dataset.right === 'true') { x.classList.add('right'); x.querySelector('.mark').textContent = '✓'; }
             else { x.classList.add('wrong'); x.querySelector('.mark').textContent = '✕'; }
           });
-          el.querySelector('#quizMsg').textContent = ok ? 'Spot on. You know your own rhythm.' : 'Close—here is the real count.';
+          el.querySelector('#quizMsg').textContent = ok ? 'Spot on. You know your own autopilot.' : 'Close—here is the real run.';
           ok ? Soundtrack.sparkle() : Soundtrack.tap();
           Player.resumeAfter(1900);
         };
@@ -1222,44 +1274,138 @@ add({
   });
 }
 
-// 6. Hours & Parallel Agent Time
+// 6. Hands-Free Autopilot & Active Hours
 add({
-  id: 'hours', title: 'Hours with Gemini', theme: 'rose', dur: 8000, energy: 3, cue: 'drop',
+  id: 'autopilot', title: 'Autopilot & hours', theme: 'rose', dur: 8600, energy: 3, cue: 'drop',
   html: () => `
     <div class="content">
+      ${(T.maxAutoRun || 0) >= 10 ? `
+      <div class="h2 a" style="--d:.08s">One prompt kicked off</div>
+      <div class="mega snap mt1" style="--d:.2s;font-size:${fitSize(fmt(T.maxAutoRun), 40)}cqw" data-count="${T.maxAutoRun}">${fmt(T.maxAutoRun)}</div>
+      <h2 class="h2 a mt1" style="--d:.34s">hands-free Gemini steps.</h2>
+      ${T.maxAutoProject ? `<div class="body a mt1" style="--d:.5s">Peak autonomous streak inside <b>${esc(T.maxAutoProject)}</b>.</div>` : ''}
+      <div class="spacer"></div>
+      <div class="stat-pair a" style="--d:.75s">
+        <div class="stat-box"><b>${T.actionsPerPrompt || 1}&times;</b><span>Actions per prompt</span></div>
+        <div class="stat-box"><b>${fmt(timeN)} ${useMin ? 'm' : 'h'}</b><span>Active ${timeU} (${fmt(T.geminiHours || hours)}h parallel)</span></div>
+      </div>` : `
       <div class="h2 a" style="--d:.1s">You logged</div>
       <div class="mega snap mt1" style="--d:.22s;font-size:${fitSize(fmt(timeN), 42)}cqw" data-count="${timeN}">${fmt(timeN)}</div>
       <h2 class="h2 a mt1" style="--d:.36s">${timeU} with Gemini.</h2>
       <div class="spacer"></div>
-      <div class="rule-line a" style="--d:.7s"></div>
-      <div class="h3 a" style="--d:.85s">That's ${hours >= 48 ? fmt(Math.round(hours / 24)) + ' full days' : hours >= 8 ? Math.round(hours / 8) + ' full workdays' : 'a strong start'} across ${plural(T.sessions, 'session')}.</div>
-      ${T.geminiHours > hours * 1.03 ? `<div class="body a mt2" style="--d:1.25s">With parallel agents running side by side, Gemini put in <b>${fmt(T.geminiHours)} agent-hours</b> for you.</div>` : ''}
+      <div class="h3 a" style="--d:.85s">Across ${plural(T.sessions, 'session')} and ${fmt(T.prompts)} prompts.</div>`}
     </div>`,
 });
 
-// 7. The Thinking Iceberg — Uniquely Gemini!
+// 7. The Thinking Iceberg + Deepest Single Thought
 {
   const thinkW = T.thinkingWords || 0;
   const replyW = T.geminiWords || 0;
+  const maxTh = T.maxThoughtWords || 0;
   const novels = Math.max(1, Math.round((thinkW + replyW) / 80000));
   add({
-    id: 'iceberg', title: 'Beneath the surface', theme: 'chalk', dur: 8800, energy: 3,
+    id: 'iceberg', title: 'Beneath the surface', theme: 'chalk', dur: 9000, energy: 3,
     html: () => `
       <div class="content">
         <h2 class="h2 a" style="--d:.08s">${thinkW > replyW ? `Gemini thought ${thinkRatio}&times; deeper than it spoke.` : `${fmt(T.prompts)} prompts sent.`}</h2>
         <div class="iceberg a" style="--d:.28s">
           <div class="ice-top">
-            <div class="mono" style="font-size:2.4cqw;font-weight:700;text-transform:uppercase">Above the surface · Visible replies</div>
-            <div class="h1" style="font-size:11.5cqw">${short(replyW)} words</div>
-            <div class="body" style="font-size:3.5cqw">Answering your <b>${fmt(T.prompts)} prompts</b> (${short(T.promptWords)} words).</div>
+            <div class="mono" style="font-size:2.3cqw;font-weight:700;text-transform:uppercase">Above the surface · Visible replies</div>
+            <div class="h1" style="font-size:11cqw">${short(replyW)} words</div>
+            <div class="body" style="font-size:3.4cqw">Answering your <b>${fmt(T.prompts)} prompts</b> (${short(T.promptWords)} words).</div>
           </div>
           <div class="ice-waterline" aria-hidden="true"></div>
           <div class="ice-deep">
-            <div class="mono" style="font-size:2.4cqw;font-weight:700;text-transform:uppercase;color:#6BE4FF">Beneath the surface · Private chain of thought</div>
-            <div class="h1" style="font-size:13.5cqw;color:#FFD736">${thinkW > 0 ? short(thinkW) + ' words' : short(T.tokens) + ' tokens'}</div>
-            <div class="body" style="font-size:3.6cqw;color:#DCE8FF">${thinkW > 0 ? `Hidden reasoning before answering—roughly <b>${fmt(novels)} novels</b> combined.` : `Total token throughput across your ${YEAR} chats.`}</div>
+            <div class="mono" style="font-size:2.3cqw;font-weight:700;text-transform:uppercase;color:#7CC4FA">Beneath the surface · Private chain of thought</div>
+            <div class="h1" style="font-size:13cqw;color:#FBBC05">${thinkW > 0 ? short(thinkW) + ' words' : short(T.tokens) + ' tokens'}</div>
+            <div class="body" style="font-size:3.5cqw;color:#DCE8FF">${maxTh > 300 ? `Deepest single thought before replying: <b>${fmt(maxTh)} words</b> (${fmt(novels)} novels total).` : `Hidden reasoning before answering—roughly <b>${fmt(novels)} novels</b> combined.`}</div>
           </div>
         </div>
+      </div>`,
+  });
+}
+
+// 7b. Multimodal Studio — Beyond Text (Uniquely Gemini & Antigravity!)
+{
+  const tiles = [
+    { v: T.mediaUploads,     l: 'Media & images uploaded', s: `${fmt(T.multimodalPrompts)} visual prompts`, col: '#4285F4' },
+    { v: T.browserActions,   l: 'Live browser runs',       s: 'Gemini driving the web',                    col: '#34A853' },
+    { v: T.artifactsCreated, l: 'Artifacts & docs built',  s: T.plansCreated ? `${fmt(T.plansCreated)} architecture plans` : 'Reports, mockups & plans', col: '#FBBC05' },
+    { v: T.voiceChats,       l: 'Voice chat sessions',     s: 'Speaking live with Gemini',                 col: '#EA4335' },
+  ].filter(x => (x.v || 0) > 0);
+  if (tiles.length >= 2) {
+    add({
+      id: 'multimodal', title: 'Multimodal studio', theme: 'obsidian', dur: 8600, energy: 3,
+      html: () => `
+        <div class="content">
+          <h2 class="h1 a" style="--d:.08s">You went way beyond text.</h2>
+          <div class="body a mt2" style="--d:.2s;color:#C8D8F0">Screenshots, live browser testing, visual plans, and voice—all inside one workspace.</div>
+          <div class="mm-grid">
+            ${tiles.map((t, i) => `
+              <div class="mm-tile snap" style="--d:${.32 + i*.12}s;border-top:4px solid ${t.col}">
+                <b style="color:${t.col}" data-count="${t.v}">${fmt(t.v)}</b>
+                <span>${esc(t.l)}</span>
+                <small style="color:#C8D8F0">${esc(t.s)}</small>
+              </div>`).join('')}
+          </div>
+          <div class="spacer"></div>
+          <div class="foot a" style="--d:.9s;color:#93A8C8">Text terminals only read text. Gemini saw your screens, drove browsers, and built artifacts.</div>
+        </div>`,
+    });
+  }
+}
+
+// 7c. Your Vocabulary — Most Said Words & Catchphrases!
+if ((D.topWords || []).length >= 3) {
+  const [w1, ...restW] = D.topWords.slice(0, 9);
+  const pillCols = [
+    ['#1A73E8','#FFFFFF'], ['#0C0E14','#F8F9FA'], ['#EA4335','#0B0D12'],
+    ['#0D5B2B','#B9F6CA'], ['#283593','#FFFFFF'], ['#FBBC05','#0B0D12'],
+  ];
+  add({
+    id: 'vocab', title: 'Most said words', theme: 'chalk', dur: 9000, energy: 3,
+    html: () => `
+      <div class="content">
+        <h2 class="h3 a" style="--d:.08s;color:#1A73E8">Your #1 most-said word of ${YEAR}</h2>
+        <div class="word-hero snap mt1" style="--d:.2s">${esc(w1.name)}</div>
+        <div class="mono a mt1" style="--d:.34s;font-size:3cqw;font-weight:700;opacity:.75">SAID ${fmt(w1.count)} TIMES TO GEMINI</div>
+        <div class="word-wall">
+          ${restW.map((w, i) => {
+            const [bg, fg] = pillCols[i % pillCols.length];
+            const sz = Math.max(3.6, 5.8 - i * 0.28).toFixed(1);
+            return `<span class="word-pill snap" style="--d:${.45 + i*.07}s;background:${bg};color:${fg};font-size:${sz}cqw">${esc(w.name)}<small>${w.count}</small></span>`;
+          }).join('')}
+        </div>
+        <div class="spacer"></div>
+        ${(D.topPhrases || []).length ? `
+        <div class="phrase-list a" style="--d:1.1s">
+          <div class="mono" style="font-size:2.3cqw;font-weight:700;opacity:.7;text-transform:uppercase">Favorite 2-word phrases</div>
+          ${D.topPhrases.slice(0, 3).map(p => `<div class="phrase-row"><span>"${esc(p.name)}"</span><span style="color:#1A73E8">${p.count}&times;</span></div>`).join('')}
+        </div>` : ''}
+      </div>`,
+  });
+}
+
+// 7d. Your Prompting DNA
+if (D.promptDna) {
+  const dna = D.promptDna;
+  const rows = [
+    { l: 'Direct commands', v: dna.commands,   c: '#FBBC05' },
+    { l: 'Questions asked', v: dna.questions,  c: '#7CC4FA' },
+    { l: 'Visual / media',  v: dna.multimodal, c: '#34A853' },
+    { l: 'Slash commands',  v: dna.slash,      c: '#EA4335' },
+  ];
+  add({
+    id: 'promptdna', title: 'Prompting DNA', theme: 'cobalt', dur: 8200, energy: 2,
+    html: () => `
+      <div class="content">
+        <h2 class="h1 a" style="--d:.08s">You prompt like a <span style="color:#FBBC05">${esc(dna.style)}</span>.</h2>
+        <div class="body a mt2" style="--d:.22s">Your average message is <b>${fmt(dna.avgWords)} words</b> long—${dna.avgWords < 20 ? 'short, punchy, straight to execution.' : dna.avgWords < 55 ? 'tight direction with just enough context.' : 'rich detailed briefs that let Gemini run deep.'}</div>
+        <div class="bars-list a mt3" style="--d:.42s">
+          ${rows.map(r => `<div class="brow"><span class="bl">${r.l}</span><span class="bt"><span class="bf" data-w="${Math.max(4, Math.round(r.v * 100))}" style="background:${r.c}"></span></span><span class="bv">${pct(r.v)}</span></div>`).join('')}
+        </div>
+        <div class="spacer"></div>
+        ${(T.modelSwitches || 0) > 5 ? `<div class="h3 a" style="--d:.95s">Plus <b>${fmt(T.modelSwitches)} mid-session model gear shifts</b>—switching speed for depth on the fly.</div>` : ''}
       </div>`,
   });
 }
@@ -1513,20 +1659,27 @@ if (D.biggestDay) {
   });
 }
 
-// 17. API Value & 1,000-Dot Crowd
+// 17. Photographic Memory (Context Cache Savings) & API Value
 if ((D.value?.usd || 0) > 0) {
   const tp = D.value?.topPct;
   const lit = tp != null ? Math.max(1, Math.round(tp * 10)) : 0;
+  const hit = T.cacheHitRate || 0;
+  const saved = D.value?.cacheSavedUsd || 0;
   add({
-    id: 'value', title: 'API value', theme: 'obsidian', dur: 9000, energy: 4, cue: 'drop',
+    id: 'value', title: 'Cache & API energy', theme: 'obsidian', dur: 9400, energy: 4, cue: 'drop',
     html: () => `
       <div class="content">
+        ${hit >= 40 ? `
+        <h2 class="h2 a" style="--d:.08s">Gemini remembered <span style="color:#7CC4FA">${hit}%</span> of your context from cache.</h2>
+        <div class="mega snap mt2" style="--d:.24s;color:#FBBC05;font-size:${saved >= 10000 ? 18 : 21}cqw">$<span data-count="${saved}">${fmt(saved)}</span></div>
+        <div class="h3 a mt1" style="--d:.52s">saved by context caching across ${short(T.tokens)} tokens.</div>
+        <div class="body a mt2" style="--d:.72s;color:#C8D8F0">Net API-rate value after caching: <b>$${fmt(D.value.usd)}</b> (~$${fmt(D.value.perActiveDay)}/day${tp != null ? ` · Top ${tp}%` : ''}).</div>` : `
         <h2 class="h2 a" style="--d:.08s">At API rates, your ${YEAR} was worth</h2>
-        <div class="mega snap mt2" style="--d:.24s;color:#FFD736;font-size:${D.value.usd >= 100000 ? 18 : 22}cqw">$<span data-count="${D.value.usd}">${fmt(D.value.usd)}</span></div>
-        <div class="h3 a mt2" style="--d:.6s">~$${fmt(D.value.perActiveDay)}/active day across ${short(T.tokens)} tokens${tp != null ? ` · <span style="color:#6BE4FF">Top ${tp}%</span>` : ''}.</div>
+        <div class="mega snap mt2" style="--d:.24s;color:#FBBC05;font-size:${D.value.usd >= 100000 ? 18 : 22}cqw">$<span data-count="${D.value.usd}">${fmt(D.value.usd)}</span></div>
+        <div class="h3 a mt2" style="--d:.6s">~$${fmt(D.value.perActiveDay)}/active day across ${short(T.tokens)} tokens${tp != null ? ` · <span style="color:#7CC4FA">Top ${tp}%</span>` : ''}.</div>`}
         ${tp != null ? `<div class="dots a" aria-hidden="true" style="--d:.85s">${Array.from({ length: 1000 }, (_, i) => `<i class="${i < lit ? 'me' : ''}"></i>`).reverse().join('')}</div>` : ''}
         <div class="spacer"></div>
-        <div class="foot a" style="--d:1.1s;color:#93A8C8">Estimate based on your local token counts times per-model API rates. Not what you paid on a plan.</div>
+        <div class="foot a" style="--d:1.1s;color:#93A8C8">Estimate from local token logs times per-model API rates. Not your subscription bill.</div>
       </div>`,
   });
 }
@@ -1656,12 +1809,12 @@ const ShareCard = (() => {
     x.fillStyle = th.ac === th.panel ? th.pfg : th.ac;
     x.font = M(700, 28); x.fillText(ell(codeTxt, 840), 120, 656);
 
-    // 2x2 Big Stats
+    // 2x2 Gemini-Native Flagship Stats
     const stats = [
-      [fmt(timeN), `${timeU.toUpperCase()} WITH GEMINI`],
-      [fmt(T.prompts), 'PROMPTS SENT'],
-      [short(T.tokens), 'TOKENS PROCESSED'],
-      T.thinkingWords > 1000 ? [`${thinkRatio}x`, 'THINKING DEPTH'] : [fmt(T.activeDays), 'DAYS ACTIVE'],
+      [fmt(timeN) + (useMin ? 'm' : 'h'), `${timeU.toUpperCase()} WITH GEMINI`],
+      (T.maxAutoRun || 0) >= 10 ? [fmt(T.maxAutoRun), 'MAX AUTOPILOT STEPS'] : [fmt(T.prompts), 'PROMPTS SENT'],
+      T.thinkingWords > 1000 ? [`${thinkRatio}x`, 'THINKING DEPTH'] : [short(T.tokens), 'TOKENS PROCESSED'],
+      (T.cacheHitRate || 0) >= 40 ? [`${T.cacheHitRate}%`, 'CONTEXT CACHE HIT'] : [fmt(T.activeDays), 'DAYS ACTIVE'],
     ];
     stats.forEach(([v, l], i) => {
       const sx = 72 + (i % 2) * 484, sy = 754 + Math.floor(i / 2) * 224;

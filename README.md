@@ -10,15 +10,17 @@ Everything runs **100% locally** on your machine. Zero uploads, zero API keys, z
 
 - **Locked 9:16 Story Player**: Full-bleed on phones, centered framed story on desktop with tap-left/tap-right, press-and-hold pause, and full keyboard controls (`ArrowLeft` / `ArrowRight` / `Space` / `p` / `m`).
 - **Original Live Soundtrack**: Synthesized entirely in-browser via WebAudio (122 BPM E-major/C#m9 Rhodes chords, funky octave synth-bass, crisp drums, melodic hooks, risers & drops) with a live 4-bar equalizer.
-- **Uniquely Gemini & Antigravity Slides**:
+- **Uniquely Gemini & Antigravity Metrics (Not a Claude Wrapped Clone)**:
   - **Live Gemini Optical Prism Cover**: Refracting four-point crystal splitting white light into Google's four spectral rays.
-  - **The Thinking Iceberg**: Compares visible reply words above the waterline against hidden chain-of-thought reasoning words plunging deep beneath the surface.
+  - **Hands-Free Autopilot & Leverage**: Interactive quiz + reveal of the longest consecutive autonomous streak Gemini executed off **one single prompt**, plus your average actions-per-prompt leverage factor and parallel agent hours.
+  - **The Thinking Iceberg & Deepest Single Thought**: Compares visible reply words above the waterline against hidden chain-of-thought reasoning words plunging beneath, including your longest single private thought before Gemini spoke.
+  - **Multimodal Studio ("Beyond Text")**: Counts images & media uploaded into chats, live browser automation runs, visual artifacts & architecture plans built, and Gemini voice chats.
+  - **Most Said Words & Catchphrases**: Weighted kinetic word wall of your signature vocabulary (stop-word & code-noise filtered) plus your top repeated 2-word phrases.
+  - **Prompting DNA & Model Gear Shifts**: Classifies your prompting style (*Telegraphic Boss*, *Surgical Director*, *Spec Architect*, *Deep Briefer*), breaks down commands vs. questions vs. visual prompts vs. slash moves, and counts mid-session model switches.
   - **Model Crown & Monthly Evolution**: Detects exact models across Antigravity transcripts and `conversations/*.db` SQLite metadata, plus shows how your top model evolved month by month.
-  - **Workspace Folder Stack & Studio Tracklist**: Top repositories, most-loaded skills, `/slash` commands, toolbox calls, and MCP connectors.
-  - **24-Hour Swiss Watch Dial & Peak-Day Ticket Stub**: Peak coding hour, busiest weekday, heaviest day, and marathon session.
-  - **Animated Thermal Receipt Roll**: Serrated paper roll printing `503`/`429` capacity hiccups survived, context window compactions, `please` count, git commits, subagents deployed, and lines written.
-  - **Collector's Persona Trading Card**: 12 archetypes (*The Architect*, *The Shipper*, *The Night Owl*, *The Orchestrator*, *The Toolsmith*, etc.) with custom geometric emblems and a 4-letter callsign.
-  - **1080×1920 Share Card**: 4 themes (*Gemini Blue*, *Obsidian Spark*, *Google Yellow*, *Google Chalk*) + live privacy pills (`Name` on, `Top Project` off by default).
+  - **Photographic Memory (Context Cache Savings)**: Calculates your exact Gemini context-cache hit rate and estimated API compute saved through caching, alongside your 1,000-dot percentile field.
+  - **Workspace Folder Stack, Tracklist, Watch Dial, Ticket Stub & Thermal Receipt Roll**: Top repositories, most-loaded skills & `/slash` commands, toolbox calls, 24-hour Swiss clock, peak-day boarding pass, and an animated serrated thermal receipt printing `503`/`429` hiccups survived, context window compactions, manners, git commits, subagents, and lines written.
+  - **Collector's Persona Trading Card & 1080×1920 Share Card**: 12 archetypes with custom geometric emblems + 4 Google/Gemini share card themes (*Gemini Blue*, *Obsidian Spark*, *Google Yellow*, *Google Chalk*) with live privacy toggles (`Name` on, `Top Project` off by default).
 
 ## Supported Local Sources
 

@@ -165,6 +165,21 @@ function processTask(task) {
   const isSub = Boolean(summary?.parent_conversation_id);
   if (isSub) A.subagentFiles++;
 
+  // Count user-facing artifacts & uploaded media inside brain/<cid>/
+  const convDir = path.resolve(path.dirname(file), '..', '..');
+  try {
+    for (const ent of fs.readdirSync(convDir, { withFileTypes: true })) {
+      if (ent.isFile() && /\.(md|png|jpe?g|webp|html)$/i.test(ent.name)) {
+        A.artifactsCreated++;
+        if (/plan/i.test(ent.name)) A.plansCreated++;
+      }
+    }
+    const upDir = path.join(convDir, '.user_uploaded');
+    if (fs.existsSync(upDir)) {
+      A.mediaUploads += fs.readdirSync(upDir).length;
+    }
+  } catch {}
+
   const { stepToModel, fallbackModel } = readConvDbModels(dbPath);
   const pathHints = [];
 
@@ -172,6 +187,7 @@ function processTask(task) {
     id: task.cid,
     start: 0, end: 0, activeMs: 0, prompts: 0, msgs: 0, tokens: 0,
     entry: entrypoint || 'antigravity', text: '', textPrompts: 0, last: 0, days: new Set(),
+    curAuto: 0, maxAuto: 0,
   };
 
   const touch = (ts, kind) => {
@@ -231,10 +247,20 @@ function processTask(task) {
       if (isSub) return;
       if (!touch(ts, 'prompt')) return;
       sawUserInput = true;
+      if (S.curAuto > S.maxAuto) S.maxAuto = S.curAuto;
+      S.curAuto = 0;
       const d = new Date(ts);
       const dk = dayKey(d);
 
-      let prompt = extractUserPrompt(o.content);
+      const rawC = String(o.content || '');
+      if (/The user has uploaded\s+\d+/i.test(rawC) || (Array.isArray(o.media) && o.media.length > 0)) {
+        A.multimodalPrompts++;
+      }
+      if (/Model Selection/i.test(rawC) && /<USER_SETTINGS_CHANGE>/i.test(rawC)) {
+        A.modelSwitches++;
+      }
+
+      let prompt = extractUserPrompt(rawC);
       if (!prompt) return;
 
       // Detect slash commands (e.g. /grill-me, /plan, /goal, or custom /skills)
@@ -275,29 +301,34 @@ function processTask(task) {
       const inTok = Number(o.input_tokens) || 0;
       const cacheRead = Number(o.cache_read_tokens) || 0;
       const outTok = Number(o.output_tokens) || 0;
-      const freshIn = Math.max(0, inTok - cacheRead);
 
       const mm = (A.models[model] ||= { msgs: 0, input: 0, output: 0, cacheRead: 0, cacheWrite: 0 });
       mm.msgs++;
-      mm.input += freshIn;
+      mm.input += inTok;
       mm.output += outTok;
       mm.cacheRead += cacheRead;
       const mk = dk.slice(0, 7);
       const mon = (A.modelMonths[mk] ||= {});
       mon[model] = (mon[model] || 0) + 1;
 
-      const tok = inTok + outTok;
+      const tok = inTok + cacheRead + outTok;
       S.tokens += tok;
       day(dk).tokens += tok;
 
       if (!isSub) {
         A.assistantTurns++;
         S.msgs++;
+        S.curAuto++;
         day(dk).msgs++;
       }
 
       if (typeof o.content === 'string' && o.content) scoreReply(A, o.content);
-      if (typeof o.thinking === 'string' && o.thinking) A.thinkingWords += wordCount(o.thinking);
+      if (typeof o.thinking === 'string' && o.thinking) {
+        const tw = wordCount(o.thinking);
+        A.thinkingWords += tw;
+        A.thinkingSteps++;
+        if (tw > A.maxThoughtWords) A.maxThoughtWords = tw;
+      }
 
       for (const tc of Array.isArray(o.tool_calls) ? o.tool_calls : []) {
         if (!tc || typeof tc !== 'object') continue;
@@ -329,7 +360,9 @@ function processTask(task) {
         if (rawName === 'invoke_subagent') {
           A.subagentsSpawned++;
           inc(A.agentTypes, args.TypeName || 'subagent');
+          if (String(args.TypeName || '').toLowerCase() === 'browser') A.browserActions++;
         }
+        if (rawName === 'webview_browser' || rawName === 'browser_subagent') A.browserActions++;
         if (rawName === 'search_web') A.webSearches++;
         if (rawName === 'read_url_content') A.webFetches++;
         if (rawName === 'update_steps') A.todoUpdates++;
@@ -398,9 +431,14 @@ function processTask(task) {
 
   if (isSub || (firstSubHint && !sawUserInput) || !S.start) return;
 
+  if (S.curAuto > S.maxAuto) S.maxAuto = S.curAuto;
   const sd = new Date(S.start);
   for (const k of S.days) day(k).sessions++;
   const project = extractProject(summary?.workspace_uris, pathHints);
+  if (S.maxAuto > A.maxAutoRun) {
+    A.maxAutoRun = S.maxAuto;
+    A.maxAutoProject = project !== 'General' ? project : null;
+  }
   const cat = categorize(S.text || summary?.title || summary?.preview || '');
   A.sessions.push({
     project,
