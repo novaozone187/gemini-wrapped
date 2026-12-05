@@ -23,7 +23,7 @@ It reads up to three sources:
 
 ## Run it
 
-1. Verify Node.js is available (`v22.5+` for built-in `node:sqlite`):
+1. Verify Node.js is available (`v18+`, with `v22.5+` recommended for built-in `node:sqlite` metadata enrichment):
 
    ```bash
    node --version

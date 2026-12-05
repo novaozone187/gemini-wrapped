@@ -1418,9 +1418,9 @@ add({
           </div>
           <div class="ice-waterline" aria-hidden="true"></div>
           <div class="ice-deep">
-            <div class="mono" style="font-size:2.3cqw;font-weight:700;text-transform:uppercase;color:#7CC4FA">Beneath the surface · Private chain of thought</div>
-            <div class="h1" style="font-size:13cqw;color:#FBBC05">${thinkW > 0 ? short(thinkW) + ' words' : short(T.tokens) + ' tokens'}</div>
-            <div class="body" style="font-size:3.5cqw;color:#DCE8FF">${maxTh > 300 ? `Deepest single thought before replying: <b>${fmt(maxTh)} words</b> (${fmt(novels)} novels total).` : `Hidden reasoning before answering—roughly <b>${fmt(novels)} novels</b> combined.`}</div>
+            <div class="mono" style="font-size:2.3cqw;font-weight:700;text-transform:uppercase;color:#7CC4FA">${thinkW > 0 ? 'Beneath the surface · Private chain of thought' : T.tokens > 0 ? 'Beneath the surface · Total context processed' : 'Combined volume · Prompts + replies'}</div>
+            <div class="h1" style="font-size:13cqw;color:#FBBC05">${thinkW > 0 ? short(thinkW) + ' words' : T.tokens > 0 ? short(T.tokens) + ' tokens' : short((T.promptWords || 0) + replyW) + ' words'}</div>
+            <div class="body" style="font-size:3.5cqw;color:#DCE8FF">${maxTh > 300 ? `Deepest single thought before replying: <b>${fmt(maxTh)} words</b> (${fmt(novels)} novels total).` : thinkW > 0 ? `Hidden reasoning before answering—roughly <b>${fmt(novels)} novels</b> combined.` : `Roughly <b>${fmt(novels)} ${novels === 1 ? 'novel' : 'novels'}</b> of conversation back and forth.`}</div>
           </div>
         </div>
       </div>`,

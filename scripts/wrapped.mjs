@@ -10,10 +10,12 @@ import path from 'node:path';
 import { Worker } from 'node:worker_threads';
 import { fileURLToPath } from 'node:url';
 import { execSync, spawn } from 'node:child_process';
-import { DatabaseSync } from 'node:sqlite';
 import { pad, dayKey, inc } from './common.mjs';
 import { findGeminiCliFiles, scanGeminiCliFiles } from './scan-gemini-cli.mjs';
 import { scanChatExport } from './chat-export.mjs';
+
+let DatabaseSync = null;
+try { ({ DatabaseSync } = await import('node:sqlite')); } catch {}
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SKILL = path.resolve(HERE, '..');
@@ -34,7 +36,7 @@ const log = (...a) => process.stderr.write(a.join(' ') + '\n');
 // ---------- discover Antigravity transcripts ----------
 function loadSummaries(dbPath) {
   const map = new Map();
-  if (!fs.existsSync(dbPath)) return map;
+  if (!DatabaseSync || !fs.existsSync(dbPath)) return map;
   let db;
   try {
     db = new DatabaseSync(dbPath, { readOnly: true });

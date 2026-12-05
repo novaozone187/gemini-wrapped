@@ -35,7 +35,7 @@ Everything runs **100% locally** on your machine. Zero uploads, zero API keys, z
 
 ## Requirements
 
-- **Node.js 22.5+** (uses built-in `node:sqlite`, zero external npm packages; tested on Node 24).
+- **Node.js 18+** (zero external npm packages; **Node 22.5+** recommended to also read local SQLite metadata for older-transcript model attribution).
 
 ## Install as an Antigravity Skill
 

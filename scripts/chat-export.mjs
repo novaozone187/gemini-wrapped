@@ -189,9 +189,11 @@ export function scanChatExport(input, year) {
           A.shortestPrompt = { ts: it.ts, words, text: flat };
         }
         const hr = d.getHours(), mn = d.getMinutes();
-        const nightRank = hr < 5 ? (hr + 24) * 60 + mn : hr >= 22 ? hr * 60 + mn : -1;
-        if (nightRank >= 0 && flat.length >= 4 && !flat.startsWith('/') && (!A.latePrompt || nightRank > A.latePrompt.rank)) {
-          A.latePrompt = { ts: it.ts, rank: nightRank, hour: hr, minute: mn, text: flat.slice(0, 150), project: 'the Gemini app' };
+        if (hr < 5 || hr >= 22) {
+          const lateScore = (hr < 5 ? 2400 : 0) + hr * 60 + mn;
+          if (flat.length >= 4 && !flat.startsWith('/') && (!A.latePrompt || lateScore > A.latePrompt.score)) {
+            A.latePrompt = { ts: it.ts, score: lateScore, hour: hr, minute: mn, text: flat.slice(0, 120), project: 'the Gemini app' };
+          }
         }
       }
       if (it.reply) {
@@ -251,9 +253,11 @@ export function scanChatExport(input, year) {
             A.shortestPrompt = { ts: it.ts, words, text: flat };
           }
           const hr = d.getHours(), mn = d.getMinutes();
-          const nightRank = hr < 5 ? (hr + 24) * 60 + mn : hr >= 22 ? hr * 60 + mn : -1;
-          if (nightRank >= 0 && flat.length >= 4 && !flat.startsWith('/') && (!A.latePrompt || nightRank > A.latePrompt.rank)) {
-            A.latePrompt = { ts: it.ts, rank: nightRank, hour: hr, minute: mn, text: flat.slice(0, 150), project: 'the Gemini app' };
+          if (hr < 5 || hr >= 22) {
+            const lateScore = (hr < 5 ? 2400 : 0) + hr * 60 + mn;
+            if (flat.length >= 4 && !flat.startsWith('/') && (!A.latePrompt || lateScore > A.latePrompt.score)) {
+              A.latePrompt = { ts: it.ts, score: lateScore, hour: hr, minute: mn, text: flat.slice(0, 120), project: 'the Gemini app' };
+            }
           }
         }
         if (it.reply) { chat.messages++; sMsgs++; A.assistantTurns++; day(dk).msgs++; scoreReply(A, it.reply); }
@@ -298,9 +302,11 @@ export function scanChatExport(input, year) {
               A.shortestPrompt = { ts, words, text: flat };
             }
             const hr = d.getHours(), mn = d.getMinutes();
-            const nightRank = hr < 5 ? (hr + 24) * 60 + mn : hr >= 22 ? hr * 60 + mn : -1;
-            if (nightRank >= 0 && flat.length >= 4 && !flat.startsWith('/') && (!A.latePrompt || nightRank > A.latePrompt.rank)) {
-              A.latePrompt = { ts, rank: nightRank, hour: hr, minute: mn, text: flat.slice(0, 150), project: 'the Gemini app' };
+            if (hr < 5 || hr >= 22) {
+              const lateScore = (hr < 5 ? 2400 : 0) + hr * 60 + mn;
+              if (flat.length >= 4 && !flat.startsWith('/') && (!A.latePrompt || lateScore > A.latePrompt.score)) {
+                A.latePrompt = { ts, score: lateScore, hour: hr, minute: mn, text: flat.slice(0, 120), project: 'the Gemini app' };
+              }
             }
           } else if (role === 'model' || role === 'assistant' || role === 'gemini') {
             chat.messages++; S.msgs++; A.assistantTurns++; day(dk).msgs++;

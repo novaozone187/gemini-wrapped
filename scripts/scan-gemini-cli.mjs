@@ -94,9 +94,11 @@ export function scanGeminiCliFiles(files, year) {
           A.shortestPrompt = { ts, words, text: flat };
         }
         const hr = d.getHours(), mn = d.getMinutes();
-        const nightRank = hr < 5 ? (hr + 24) * 60 + mn : hr >= 22 ? hr * 60 + mn : -1;
-        if (nightRank >= 0 && flat.length >= 4 && !flat.startsWith('/') && (!A.latePrompt || nightRank > A.latePrompt.rank)) {
-          A.latePrompt = { ts, rank: nightRank, hour: hr, minute: mn, text: flat.slice(0, 150), project: 'Gemini CLI' };
+        if (hr < 5 || hr >= 22) {
+          const lateScore = (hr < 5 ? 2400 : 0) + hr * 60 + mn;
+          if (flat.length >= 4 && !flat.startsWith('/') && (!A.latePrompt || lateScore > A.latePrompt.score)) {
+            A.latePrompt = { ts, score: lateScore, hour: hr, minute: mn, text: flat.slice(0, 120), project: 'Gemini CLI' };
+          }
         }
       } else if (sender === 'gemini' || sender === 'model' || sender === 'assistant') {
         S.msgs++; A.assistantTurns++; day(dk).msgs++;
@@ -123,6 +125,14 @@ export function scanGeminiCliFiles(files, year) {
             const lang = extLanguage(fp);
             if (lang) inc(A.langs, lang, 2);
             fileSet.add(fp);
+            if (/write|edit|replace/i.test(name)) {
+              scoreTech(A.stack, fp, 1);
+              const base = path.basename(fp);
+              const parent = path.basename(path.dirname(fp));
+              const generic = /^(index|main|app|page|layout|styles?|readme|package|config)\.[a-z0-9]+$/i.test(base);
+              const label = (generic && parent && parent !== 'src') ? `${parent}/${base}` : base;
+              if (label && label.length <= 48) inc(A.fileEdits, label);
+            }
           }
         }
       }

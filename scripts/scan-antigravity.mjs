@@ -3,8 +3,10 @@
 import { parentPort, workerData } from 'node:worker_threads';
 import fs from 'node:fs';
 import path from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
 import { GAP_CAP_MS, categorize, dayKey, inc, wordCount, newAgg, scorePrompt, scoreReply, extLanguage, scoreTech } from './common.mjs';
+
+let DatabaseSync = null;
+try { ({ DatabaseSync } = await import('node:sqlite')); } catch {}
 
 const { tasks, year } = workerData;
 
@@ -70,7 +72,7 @@ function readVarint(buf, pos) {
 function readConvDbModels(dbPath) {
   const stepToModel = new Map();
   const modelCounts = new Map();
-  if (!dbPath || !fs.existsSync(dbPath)) return { stepToModel, fallbackModel: null };
+  if (!DatabaseSync || !dbPath || !fs.existsSync(dbPath)) return { stepToModel, fallbackModel: null };
   let db;
   try {
     db = new DatabaseSync(dbPath, { readOnly: true });
@@ -139,7 +141,7 @@ function extractProject(workspaceUrisJson, fallbackHints) {
       if (m && !/\.[a-z0-9]{1,5}$/i.test(m[1])) return m[1];
       continue;
     }
-    const m = p.match(/[\\/](?:GitHub|Projects|Repos|src|work|dev)[\\/]([^\\/]+)/i);
+    const m = p.match(/[\\/](?:GitHub|Projects|Repos|code|workspace|workspaces|src|work|dev|sites|apps)[\\/]([^\\/]+)/i);
     if (m && !/\.[a-z0-9]{1,5}$/i.test(m[1])) return m[1];
   }
   return 'General';
@@ -164,21 +166,6 @@ function processTask(task) {
 
   const isSub = Boolean(summary?.parent_conversation_id);
   if (isSub) A.subagentFiles++;
-
-  // Count user-facing artifacts & uploaded media inside brain/<cid>/
-  const convDir = path.resolve(path.dirname(file), '..', '..');
-  try {
-    for (const ent of fs.readdirSync(convDir, { withFileTypes: true })) {
-      if (ent.isFile() && /\.(md|png|jpe?g|webp|html)$/i.test(ent.name)) {
-        A.artifactsCreated++;
-        if (/plan/i.test(ent.name)) A.plansCreated++;
-      }
-    }
-    const upDir = path.join(convDir, '.user_uploaded');
-    if (fs.existsSync(upDir)) {
-      A.mediaUploads += fs.readdirSync(upDir).length;
-    }
-  } catch {}
 
   const { stepToModel, fallbackModel } = readConvDbModels(dbPath);
   const pathHints = [];
@@ -478,6 +465,21 @@ function processTask(task) {
   } finally { fs.closeSync(fd); }
 
   if (isSub || (firstSubHint && !sawUserInput) || !S.start) return;
+
+  // Count user-facing artifacts & uploaded media only for non-subagent conversations active in target year
+  const convDir = path.resolve(path.dirname(file), '..', '..');
+  try {
+    for (const ent of fs.readdirSync(convDir, { withFileTypes: true })) {
+      if (ent.isFile() && /\.(md|png|jpe?g|webp|html)$/i.test(ent.name)) {
+        A.artifactsCreated++;
+        if (/plan/i.test(ent.name)) A.plansCreated++;
+      }
+    }
+    const upDir = path.join(convDir, '.user_uploaded');
+    if (fs.existsSync(upDir)) {
+      A.mediaUploads += fs.readdirSync(upDir).length;
+    }
+  } catch {}
 
   if (S.curAuto > S.maxAuto) S.maxAuto = S.curAuto;
   const sd = new Date(S.start);
