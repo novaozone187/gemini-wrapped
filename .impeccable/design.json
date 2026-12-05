@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-05T22:36:40.000Z",
+  "title": "Design System: Gemini Wrapped",
+  "extensions": {
+    "colorMeta": {
+      "obsidian": { "role": "neutral", "displayName": "Obsidian Prism", "canonical": "#090B11", "tonalRamp": ["#05060A","#090B11","#141926","#222A3D","#3D4A66","#6C7D9E","#A9B9D4","#E6EEF9"] },
+      "google-blue": { "role": "primary", "displayName": "Gemini Blue", "canonical": "#1A73E8", "tonalRamp": ["#0B2E66","#11499E","#1A73E8","#4285F4","#6EA5F7","#9AC2FA","#C7DDFD","#EDF4FF"] },
+      "spectrum-yellow": { "role": "secondary", "displayName": "Google Yellow", "canonical": "#FBBC05", "tonalRamp": ["#4D3800","#856300","#C29100","#FBBC05","#FCCB38","#FDDD78","#FEEEB8","#FFF9E6"] },
+      "spectrum-red": { "role": "tertiary", "displayName": "Google Red", "canonical": "#EA4335", "tonalRamp": ["#54120C","#8C2017","#C53023","#EA4335","#F06C61","#F59890","#FAC8C3","#FEECEB"] },
+      "deep-emerald": { "role": "secondary", "displayName": "Deep Emerald", "canonical": "#0D5B2B", "tonalRamp": ["#052913","#09421F","#0D5B2B","#188038","#34A853","#6CC484","#A8DFB7","#E6F7EB"] },
+      "chalk": { "role": "neutral", "displayName": "Gallery Chalk", "canonical": "#F8F9FA", "tonalRamp": ["#111319","#2B303D","#4B5366","#707A91","#9AA3B8","#C7CDD9","#E6E9EF","#F8F9FA"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display Headline", "purpose": "Condensed variable-width poster titles across all 9:16 story slides." },
+      "mega": { "displayName": "Mega Numeral", "purpose": "High-impact tabular counters (hours, API value, top model name)." },
+      "body": { "displayName": "Editorial Copy", "purpose": "Concise 1–2 line punchlines anchored below each centerpiece." },
+      "mono": { "displayName": "Telemetry & Receipt", "purpose": "Tabular metrics, command prompts, thermal receipts, and chrome labels." }
+    },
+    "shadows": [
+      { "name": "stage-elevation", "value": "0 32px 96px rgba(0,0,0,0.62), 0 4px 20px rgba(0,0,0,0.45)", "purpose": "Lifts the locked 9:16 story frame above the ambient desktop wash." },
+      { "name": "ephemera-drop", "value": "drop-shadow(0 3.5cqw 7cqw rgba(0,0,0,0.32))", "purpose": "Separates the serrated thermal receipt roll from the Cobalt stage." }
+    ],
+    "motion": [
+      { "name": "ease-snap", "value": "cubic-bezier(0.22, 1.28, 0.36, 1)", "purpose": "Hero numerals, tickets, and trading card reveals." },
+      { "name": "ease-editorial", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Text rises, folder wipes, and bar fills." }
+    ],
+    "breakpoints": [
+      { "name": "mobile-fullbleed", "value": "600px" },
+      { "name": "desktop-chevrons", "value": "860px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Play Story Button",
+      "kind": "button",
+      "refersTo": "play-button",
+      "description": "Primary cover action that unlocks live WebAudio synthesis and begins the story.",
+      "html": "<button class=\"ds-play-btn\" type=\"button\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M7 4v16l13-8z\"/></svg><span>Play my year</span></button>",
+      "css": ".ds-play-btn { display:inline-flex; align-items:center; gap:10px; padding:14px 26px; border:0; border-radius:999px; background:#F8F9FA; color:#090B11; font:800 18px/1 \"Anybody\", system-ui, sans-serif; cursor:pointer; transition:transform .2s; } .ds-play-btn:hover { transform:scale(1.03); } .ds-play-btn:focus-visible { outline:3px solid #4285F4; outline-offset:3px; }"
+    },
+    {
+      "name": "Quiz Ballot Choice",
+      "kind": "button",
+      "refersTo": "choice-pill",
+      "description": "Outlined full-width ballot button used on the interactive guess-the-hours quiz slide.",
+      "html": "<button class=\"ds-choice\" type=\"button\"><span>191 hrs</span></button>",
+      "css": ".ds-choice { display:flex; justify-content:space-between; align-items:center; width:100%; padding:16px 20px; border-radius:14px; border:2px solid #F8F9FA; background:transparent; color:#F8F9FA; font:800 22px/1 \"Anybody\", system-ui, sans-serif; cursor:pointer; transition:background-color .2s, color .2s, transform .18s; } .ds-choice:hover { background:#FBBC05; color:#0B0D12; border-color:#FBBC05; transform:translateX(4px); } .ds-choice:focus-visible { outline:3px solid #FBBC05; outline-offset:3px; }"
+    },
+    {
+      "name": "Top Workspace Folder Tab",
+      "kind": "card",
+      "refersTo": "folder-card-top",
+      "description": "Lead archival folder item highlighting the #1 workspace by active hours.",
+      "html": "<div class=\"ds-folder-top\"><span class=\"ds-fn\">01</span><div><b>launch-studio</b><small>118.4 hours · 82 sessions</small></div></div>",
+      "css": ".ds-folder-top { display:flex; align-items:center; gap:14px; padding:16px 18px; border-radius:14px; background:#0C0E14; color:#F8F9FA; font-family:\"Hanken Grotesk\", system-ui, sans-serif; } .ds-fn { font:700 24px/1 \"Martian Mono\", monospace; color:#7CC4FA; } .ds-folder-top b { display:block; font:800 20px/1.1 \"Anybody\", system-ui, sans-serif; } .ds-folder-top small { font:500 11px/1.3 \"Martian Mono\", monospace; opacity:.78; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Optical Prism & Physical Ephemera",
+    "overview": "Gemini Wrapped turns a developer's local year inside Antigravity and Gemini into a locked 9:16 vertical story where every chapter is an original tactile artifact, scored by an original 122 BPM Rhodes nu-disco WebAudio soundtrack.",
+    "keyCharacteristics": [
+      "Locked 9:16 vertical story stage using container-query sizing",
+      "Saturated Google-rooted editorial print plates with WCAG AA ink pairs",
+      "Physical artifact metaphors tailored directly to Gemini and Antigravity telemetry"
+    ],
+    "rules": [
+      { "name": "The Chromatic Integrity Rule", "body": "Every slide owns one dominant surface color with high-contrast foreground ink; Google's four spectral hues refract through the Gemini crystal and data accents rather than cluttering text fills.", "section": "colors" },
+      { "name": "The Headline Leads Rule", "body": "No eyebrow or kicker labels sit above headings; every chapter opens directly with its display headline or mega numeral.", "section": "typography" }
+    ],
+    "dos": [
+      "Do wrap all spatial and looping animations inside @media (prefers-reduced-motion: no-preference) so reduced-motion users immediately see the complete static poster.",
+      "Do keep generated HTML 100% self-contained and offline-capable with live WebAudio synthesis and zero external image/audio files.",
+      "Do keep user prompts and private project names off exported share cards by default."
+    ],
+    "donts": [
+      "Don't add gradient text, fake feTurbulence SVG noise filters, kickers/eyebrows above headings, or emoji icon substitutes.",
+      "Don't leak personal history or workspace names into the ?demo=1 fallback object."
+    ]
+  }
+}

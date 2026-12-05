@@ -1,0 +1,1886 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gemini Wrapped</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23090B11'/%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234285F4'/%3E%3Cstop offset='40%25' stop-color='%2334A853'/%3E%3Cstop offset='72%25' stop-color='%23FBBC05'/%3E%3Cstop offset='100%25' stop-color='%23EA4335'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M32 8C34 21 43 30 56 32C43 34 34 43 32 56C30 43 21 34 8 32C21 30 30 21 32 8Z' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..125,500..900&family=Hanken+Grotesk:wght@400;500;600;700&family=Martian+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --obsidian:#090B11;
+  --cobalt:#1A73E8;
+  --gblue:#4285F4;
+  --gred:#EA4335;
+  --gyellow:#FBBC05;
+  --ggreen:#34A853;
+  --indigo:#283593;
+  --chalk:#F8F9FA;
+  --ink:#0C0E14;
+  --cadmium:#FBBC05;
+  --vermilion:#EA4335;
+  --cyan:#7CC4FA;
+  --emerald:#0D5B2B;
+  --mint:#A8F0C6;
+  --rose:#FF8AB4;
+  --in-oklab:;
+  --display:"Anybody", system-ui, -apple-system, sans-serif;
+  --body:"Hanken Grotesk", system-ui, -apple-system, sans-serif;
+  --mono:"Martian Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@supports (background: linear-gradient(in oklab, white, black)){
+  :root{--in-oklab: in oklab}
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{
+  height:100%;
+  background:#07080C;
+  color:var(--chalk);
+  font-family:var(--body);
+  line-height:1.4;
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+  -webkit-tap-highlight-color:transparent;
+}
+body{display:grid;place-items:center}
+::selection{background:var(--cobalt);color:#fff}
+:where(button):focus-visible{outline:3px solid currentColor;outline-offset:3px}
+
+/* Ambient stage wash behind the 9:16 phone frame on desktop */
+#backdrop{
+  position:fixed;
+  inset:-15%;
+  filter:blur(90px) saturate(1.25);
+  opacity:.5;
+  transition:background .7s ease;
+  z-index:0;
+  pointer-events:none;
+}
+
+/* Locked 9:16 story frame */
+.stage{
+  position:relative;
+  z-index:2;
+  height:min(calc(100dvh - 30px), 920px);
+  aspect-ratio:9 / 16;
+  max-width:100vw;
+  container-type:size;
+  border-radius:26px;
+  overflow:clip;
+  box-shadow:0 32px 96px rgba(0,0,0,.62), 0 4px 20px rgba(0,0,0,.45);
+  user-select:none;
+  -webkit-user-select:none;
+  touch-action:manipulation;
+}
+@media (max-width:600px),(max-height:520px){
+  .stage{height:100dvh;width:100vw;aspect-ratio:auto;border-radius:0;box-shadow:none}
+}
+
+/* Desktop side chevrons outside the 9:16 frame */
+.desk-nav{
+  position:fixed;
+  top:50%;
+  transform:translateY(-50%);
+  z-index:5;
+  width:52px;
+  height:52px;
+  border-radius:50%;
+  border:1px solid rgba(255,255,255,.18);
+  background:rgba(12,14,20,.65);
+  color:#fff;
+  font-size:26px;
+  cursor:pointer;
+  display:grid;
+  place-items:center;
+  transition:background-color .2s, border-color .2s;
+}
+.desk-nav:hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.4)}
+@media (max-width:860px){.desk-nav{display:none}}
+
+/* Top story progress bars & chrome */
+.bars{
+  position:absolute;
+  top:2.4cqw;
+  left:3.2cqw;
+  right:3.2cqw;
+  display:flex;
+  gap:1cqw;
+  z-index:50;
+}
+.bar{
+  flex:1;
+  height:.72cqw;
+  min-height:3px;
+  border-radius:99px;
+  background:color-mix(in oklab, currentColor 24%, transparent);
+  overflow:hidden;
+}
+.bar i{display:block;height:100%;width:0;background:currentColor;border-radius:99px}
+
+.chrome{
+  position:absolute;
+  top:5.2cqw;
+  left:4cqw;
+  right:4cqw;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  z-index:50;
+  font:700 2.5cqw/1 var(--mono);
+  letter-spacing:.06em;
+  text-transform:uppercase;
+}
+.chrome-brand{display:inline-flex;align-items:center;gap:1.6cqw}
+.chrome-brand svg{width:4cqw;height:4cqw;flex:none}
+.chrome-btns{display:flex;gap:1.8cqw;align-items:center}
+.chrome-btn{
+  appearance:none;
+  cursor:pointer;
+  border:0;
+  min-width:28px;
+  min-height:28px;
+  height:7.8cqw;
+  padding:0 2.4cqw;
+  border-radius:999px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:1.4cqw;
+  background:color-mix(in oklab, currentColor 14%, transparent);
+  color:inherit;
+  font:700 2.3cqw/1 var(--mono);
+  letter-spacing:.05em;
+  text-transform:uppercase;
+}
+.chrome-btn.ico-only{width:7.8cqw;padding:0}
+.chrome-btn svg{width:3.8cqw;height:3.8cqw;fill:currentColor}
+
+/* Live mini equalizer bars */
+.eq{display:inline-flex;align-items:flex-end;gap:.5cqw;height:3.2cqw;width:3.6cqw}
+.eq i{flex:1;height:26%;background:currentColor;border-radius:1px;transition:height .08s linear}
+.eq.off i{opacity:.4;height:20% !important}
+
+/* Slides */
+.slide{
+  position:absolute;
+  inset:0;
+  padding:16.5cqw 7.2cqw 7.5cqw;
+  display:flex;
+  flex-direction:column;
+  overflow:clip;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .38s ease;
+}
+.slide.active{opacity:1;pointer-events:auto}
+.slide .bg-layer{position:absolute;inset:0;pointer-events:none;z-index:0}
+.slide .content{position:relative;z-index:2;display:flex;flex-direction:column;height:100%}
+
+/* Entrance choreography (opted-in under no-preference) */
+.a{opacity:1;transform:none}
+@media (prefers-reduced-motion: no-preference){
+  .a{opacity:0}
+  .active .a{animation:riseIn .78s cubic-bezier(.16,1,.3,1) both;animation-delay:var(--d,0s)}
+  .active .snap{animation:snapIn .62s cubic-bezier(.22,1.28,.36,1) both;animation-delay:var(--d,0s)}
+  .active .wipe{animation:wipeIn .85s cubic-bezier(.16,1,.3,1) both;animation-delay:var(--d,0s)}
+  .active .unroll{animation:receiptPrint 1.35s cubic-bezier(.18,.9,.24,1) both;animation-delay:.2s}
+  .active .cal i{opacity:0;animation:snapIn .4s cubic-bezier(.22,1.25,.36,1) both;animation-delay:var(--d,0s)}
+  .cur{animation:blink 1s steps(1) infinite}
+}
+@keyframes riseIn{from{opacity:0;transform:translateY(6cqw)}to{opacity:1;transform:none}}
+@keyframes snapIn{from{opacity:0;transform:scale(.76)}to{opacity:1;transform:none}}
+@keyframes wipeIn{from{opacity:0;transform:translateX(-14cqw)}to{opacity:1;transform:none}}
+@keyframes receiptPrint{from{opacity:0;transform:translateY(-28cqw)}to{opacity:1;transform:none}}
+@keyframes blink{50%{opacity:0}}
+@keyframes shake{25%{transform:translateX(-2cqw)}75%{transform:translateX(2cqw)}}
+
+/* Type scale (Anybody variable width + Hanken Grotesk + Martian Mono) */
+.h1{
+  font-family:var(--display);
+  font-weight:800;
+  font-size:11.6cqw;
+  line-height:.93;
+  letter-spacing:-.025em;
+  font-variation-settings:"wdth" 82;
+  text-wrap:balance;
+}
+.h2{
+  font-family:var(--display);
+  font-weight:800;
+  font-size:8.4cqw;
+  line-height:.98;
+  letter-spacing:-.02em;
+  font-variation-settings:"wdth" 88;
+  text-wrap:balance;
+}
+.h3{
+  font-family:var(--display);
+  font-weight:700;
+  font-size:5.4cqw;
+  line-height:1.1;
+  letter-spacing:-.015em;
+  font-variation-settings:"wdth" 92;
+}
+.mega{
+  font-family:var(--display);
+  font-weight:900;
+  font-size:26cqw;
+  line-height:.84;
+  letter-spacing:-.035em;
+  font-variation-settings:"wdth" 76;
+  font-variant-numeric:tabular-nums;
+}
+.body{font-weight:500;font-size:4.2cqw;line-height:1.34;text-wrap:pretty}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.foot{font:500 2.35cqw/1.38 var(--mono);opacity:.78;margin-top:2.6cqw}
+.spacer{flex:1}
+.mt1{margin-top:2cqw}.mt2{margin-top:3.8cqw}.mt3{margin-top:6cqw}
+
+/* Cover canvas */
+#prismCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0}
+
+/* Primary start pill */
+.play-btn{
+  appearance:none;
+  cursor:pointer;
+  border:0;
+  display:inline-flex;
+  align-items:center;
+  gap:2.8cqw;
+  padding:4.2cqw 7.4cqw;
+  border-radius:999px;
+  background:#FFFFFF;
+  color:var(--obsidian);
+  font-family:var(--display);
+  font-weight:800;
+  font-size:5cqw;
+  letter-spacing:-.01em;
+  position:relative;
+  z-index:35;
+  transition:transform .2s;
+}
+.play-btn:hover{transform:scale(1.03)}
+.play-btn svg{width:4.8cqw;height:4.8cqw;fill:currentColor}
+
+/* Architectural hairline frame (used on opener & index cards) */
+.rule-line{height:1px;width:100%;background:currentColor;opacity:.25;margin:2.8cqw 0}
+
+/* Command card (First prompt) */
+.cmd-card{
+  background:#0D1018;
+  color:#F4F7FF;
+  border:1px solid rgba(107,228,255,.35);
+  border-radius:3.8cqw;
+  overflow:hidden;
+  box-shadow:0 4cqw 10cqw rgba(0,0,0,.3);
+}
+.cmd-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:2.8cqw 4cqw;
+  border-bottom:1px solid rgba(255,255,255,.12);
+  font:600 2.4cqw/1 var(--mono);
+  color:#8FB2D9;
+  text-transform:uppercase;
+}
+.cmd-body{
+  padding:4.8cqw 4.5cqw 5.5cqw;
+  font:400 4.1cqw/1.5 var(--mono);
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  min-height:28cqw;
+}
+.cur{display:inline-block;width:2.2cqw;height:4.8cqw;background:var(--cyan);vertical-align:-.8cqw;margin-left:.6cqw}
+
+/* 12-month Swiss rhythm matrix */
+.months{display:grid;grid-template-columns:repeat(4, 1fr);gap:2.8cqw 3cqw}
+.mon-lbl{font:700 2.3cqw/1 var(--mono);text-transform:uppercase;margin-bottom:1.1cqw;opacity:.85}
+.cal{display:grid;grid-template-columns:repeat(7, 1fr);gap:.45cqw}
+.cal i{aspect-ratio:1;border-radius:.5cqw}
+
+/* Quiz ballot */
+.ballot{display:flex;flex-direction:column;gap:2.8cqw;margin-top:4cqw}
+.choice{
+  appearance:none;
+  cursor:pointer;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:4.6cqw 5.2cqw;
+  border-radius:3.2cqw;
+  border:.55cqw solid currentColor;
+  background:transparent;
+  color:inherit;
+  font-family:var(--display);
+  font-weight:800;
+  font-size:6.4cqw;
+  font-variant-numeric:tabular-nums;
+  position:relative;
+  z-index:35;
+  transition:background-color .2s, color .2s, transform .18s;
+}
+.choice:hover{transform:translateX(1.2cqw)}
+.choice.right{background:var(--cadmium);color:var(--ink);border-color:var(--cadmium)}
+.choice.wrong{opacity:.42;animation:shake .36s}
+
+/* Iceberg Thinking Depth visual */
+.iceberg{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  border-radius:4cqw;
+  overflow:hidden;
+  border:1px solid rgba(12,14,20,.16);
+  margin-top:3.5cqw;
+}
+.ice-top{
+  background:#6BE4FF;
+  color:#0A0D14;
+  padding:4.2cqw 4.8cqw;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:.8cqw;
+}
+.ice-waterline{
+  height:0;
+  border-top:.75cqw dashed rgba(255,255,255,.85);
+  background:#1A73E8;
+}
+.ice-deep{
+  background:linear-gradient(to bottom var(--in-oklab), #0F4CFF, #090B11);
+  color:#F4F7FF;
+  padding:4.8cqw;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:1.2cqw;
+  flex:1;
+}
+
+/* Bars & Rankings */
+.bars-list{display:flex;flex-direction:column;gap:2.4cqw}
+.brow{display:grid;grid-template-columns:31cqw 1fr 12cqw;align-items:center;gap:2.2cqw}
+.brow .bl{font-weight:700;font-size:3.8cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brow .bt{height:5.6cqw;border-radius:1.4cqw;background:color-mix(in oklab, currentColor 13%, transparent);overflow:hidden}
+.brow .bf{display:block;height:100%;width:0;border-radius:1.4cqw;transition:width 1.1s cubic-bezier(.16,1,.3,1)}
+.brow .bv{font:700 3cqw/1 var(--mono);text-align:right}
+
+/* Monthly Model Evolution strip */
+.evo-strip{
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(12cqw, 1fr));
+  gap:1.4cqw;
+  margin-top:2.4cqw;
+}
+.evo-cell{
+  padding:2.2cqw 1.8cqw;
+  border-radius:2cqw;
+  background:color-mix(in oklab, currentColor 10%, transparent);
+}
+.evo-cell .em{font:700 2.1cqw/1 var(--mono);opacity:.72}
+.evo-cell .en{font-weight:700;font-size:2.6cqw;line-height:1.15;margin-top:.8cqw;word-break:break-word}
+
+/* Folder tabs stack (Top Workspaces) */
+.folder-stack{display:flex;flex-direction:column;gap:2.2cqw;margin-top:4cqw}
+.folder{
+  border-radius:3cqw;
+  padding:3.8cqw 4.4cqw;
+  display:flex;
+  align-items:center;
+  gap:3.6cqw;
+  border:1px solid color-mix(in oklab, currentColor 16%, transparent);
+}
+.folder.top{background:#0C0E14;color:#F5F4F0;border-color:#0C0E14}
+.folder .fn{font:700 6.2cqw/1 var(--mono);width:9cqw;flex:none}
+.folder .ft{flex:1;min-width:0}
+.folder .ft b{display:block;font-family:var(--display);font-weight:800;font-size:5.6cqw;line-height:1.06;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.folder .ft small{font:500 2.7cqw/1.3 var(--mono);opacity:.78}
+
+/* Tracklist (Skills & Slash Commands) */
+.tracklist{display:flex;flex-direction:column;border-top:1px solid color-mix(in oklab, currentColor 25%, transparent);margin-top:3.8cqw}
+.track{
+  display:flex;
+  align-items:center;
+  gap:3.2cqw;
+  padding:3.2cqw 0;
+  border-bottom:1px solid color-mix(in oklab, currentColor 22%, transparent);
+}
+.track .tn{font:700 3.2cqw/1 var(--mono);opacity:.7;width:6.5cqw}
+.track .tt{flex:1;min-width:0;font-family:var(--display);font-weight:700;font-size:5.2cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track .tc{font:700 3cqw/1 var(--mono)}
+
+.chips{display:flex;flex-wrap:wrap;gap:1.8cqw;margin-top:2.4cqw}
+.chip{
+  padding:1.8cqw 3.2cqw;
+  border-radius:999px;
+  border:1px solid color-mix(in oklab, currentColor 35%, transparent);
+  font:700 2.7cqw/1 var(--mono);
+}
+
+/* Ticket / Boarding Pass (Biggest Day) */
+.ticket{
+  background:#F5F4F0;
+  color:#0C0E14;
+  border-radius:4cqw;
+  overflow:hidden;
+  margin-top:4cqw;
+  box-shadow:0 4cqw 10cqw rgba(0,0,0,.22);
+}
+.ticket-top{padding:4.6cqw 4.8cqw;display:grid;grid-template-columns:1fr 1fr;gap:3.6cqw}
+.ticket-stat b{display:block;font-family:var(--display);font-weight:900;font-size:10.5cqw;line-height:.9;font-variant-numeric:tabular-nums}
+.ticket-stat span{display:block;font:700 2.4cqw/1.25 var(--mono);text-transform:uppercase;opacity:.7;margin-top:1cqw}
+.ticket-perf{
+  position:relative;
+  height:5cqw;
+  display:flex;
+  align-items:center;
+}
+.ticket-perf::before{
+  content:"";
+  width:100%;
+  border-top:.55cqw dashed rgba(12,14,20,.28);
+}
+.ticket-perf i{
+  position:absolute;
+  width:5cqw;
+  height:5cqw;
+  border-radius:50%;
+  background:var(--vermilion);
+}
+.ticket-perf i:first-child{left:-2.5cqw}
+.ticket-perf i:last-child{right:-2.5cqw}
+.ticket-bot{padding:1.6cqw 4.8cqw 4.6cqw;font:600 3.2cqw/1.38 var(--mono)}
+
+/* Physical Thermal Receipt Roll (The Receipts!) */
+.receipt-wrap{
+  margin-top:2.8cqw;
+  filter:drop-shadow(0 3.5cqw 7cqw rgba(0,0,0,.32));
+}
+.receipt-edge{display:block;width:100%;height:2.4cqw}
+.receipt-paper{
+  position:relative;
+  background:#FAF8F2;
+  color:#111319;
+  padding:3.4cqw 5cqw 3.4cqw;
+}
+.rec-top{
+  text-align:center;
+  font:700 2.7cqw/1.35 var(--mono);
+  text-transform:uppercase;
+  padding-bottom:2.4cqw;
+  border-bottom:1.5px dashed rgba(17,19,25,.35);
+}
+.rec-rows{display:flex;flex-direction:column;gap:2.4cqw;padding:3.2cqw 0;border-bottom:1.5px dashed rgba(17,19,25,.35)}
+.rec-row{display:flex;align-items:baseline;gap:1.6cqw;font:600 2.85cqw/1.25 var(--mono)}
+.rec-row .rl{flex:1;min-width:0}
+.rec-row .rv{font-weight:700;font-size:3.5cqw;white-space:nowrap}
+.rec-sub{display:block;font-size:2.2cqw;font-weight:400;opacity:.68;margin-top:.5cqw}
+.rec-foot{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding-top:2.8cqw;
+  font:700 2.5cqw/1 var(--mono);
+}
+.barcode{height:8cqw;width:100%;margin-top:2.4cqw}
+
+/* 1000-dot percentile field */
+.dots{display:grid;grid-template-columns:repeat(40, 1fr);gap:.5cqw;margin-top:3.6cqw}
+.dots i{aspect-ratio:1;border-radius:50%;background:currentColor;opacity:.22}
+.dots i.me{opacity:1;background:var(--cadmium)}
+
+/* Archetype Collector's Trading Card */
+.card-frame{
+  flex:1;
+  border-radius:4.5cqw;
+  border:1.5px solid rgba(255,255,255,.22);
+  background:linear-gradient(155deg var(--in-oklab), rgba(255,255,255,.1), rgba(255,255,255,.02));
+  padding:5cqw;
+  display:flex;
+  flex-direction:column;
+}
+.card-emblem{
+  width:18cqw;
+  height:18cqw;
+  border-radius:3.6cqw;
+  display:grid;
+  place-items:center;
+  margin-bottom:3cqw;
+}
+.card-emblem svg{width:11cqw;height:11cqw}
+.code-row{display:grid;grid-template-columns:repeat(4, 1fr);gap:2cqw;margin-top:3.4cqw}
+.code-pill{
+  border-radius:2.6cqw;
+  padding:2.6cqw 1.4cqw;
+  text-align:center;
+  background:rgba(255,255,255,.12);
+}
+.code-pill b{display:block;font-family:var(--display);font-weight:900;font-size:9cqw;line-height:1}
+.code-pill small{display:block;font:700 2.1cqw/1.2 var(--mono);text-transform:uppercase;margin-top:.8cqw;opacity:.85}
+
+.traits{display:grid;gap:2cqw;margin-top:auto;padding-top:3.2cqw}
+.tr-row{display:grid;grid-template-columns:25cqw 1fr 9cqw;align-items:center;gap:2cqw;font:700 2.5cqw/1 var(--mono);text-transform:uppercase}
+.tr-row span:last-child{text-align:right}
+.tr-bar{height:2.2cqw;border-radius:99px;background:rgba(255,255,255,.2);overflow:hidden}
+.tr-bar i{display:block;height:100%;background:#fff;border-radius:99px}
+
+/* Share Card Slide */
+.card-preview{width:100%;flex:1;min-height:0;object-fit:contain;border-radius:3cqw}
+.swatches{display:flex;gap:2.6cqw;justify-content:center;align-items:center;margin:2.6cqw 0 2cqw;position:relative;z-index:35}
+.swatch{
+  appearance:none;
+  cursor:pointer;
+  width:7.6cqw;
+  height:7.6cqw;
+  min-width:26px;
+  min-height:26px;
+  border-radius:50%;
+  border:.65cqw solid rgba(255,255,255,.45);
+  transition:transform .18s, border-color .18s;
+}
+.swatch.on{border-color:#fff;transform:scale(1.15)}
+.priv-pills{display:flex;gap:1.8cqw;justify-content:center;margin-bottom:2.4cqw;position:relative;z-index:35}
+.priv-btn{
+  appearance:none;
+  cursor:pointer;
+  padding:1.6cqw 3cqw;
+  border-radius:999px;
+  border:1px solid rgba(255,255,255,.32);
+  background:transparent;
+  color:rgba(255,255,255,.72);
+  font:700 2.2cqw/1 var(--mono);
+  text-transform:uppercase;
+}
+.priv-btn.on{background:rgba(107,228,255,.18);border-color:var(--cyan);color:#fff}
+.actions{display:flex;gap:2cqw;position:relative;z-index:35}
+.act-btn{
+  appearance:none;
+  cursor:pointer;
+  flex:1;
+  padding:3.2cqw 2cqw;
+  border-radius:999px;
+  border:0;
+  background:#FFFFFF;
+  color:var(--obsidian);
+  font-family:var(--display);
+  font-weight:800;
+  font-size:3.6cqw;
+}
+.act-btn.ghost{background:transparent;color:#fff;border:.45cqw solid rgba(255,255,255,.55)}
+
+.paused-badge{
+  position:absolute;
+  inset:0;
+  display:none;
+  place-items:center;
+  z-index:45;
+  pointer-events:none;
+}
+.paused .paused-badge{display:grid}
+.paused-badge span{
+  background:rgba(9,11,17,.78);
+  color:#fff;
+  font:700 2.8cqw/1 var(--mono);
+  padding:2.8cqw 5.2cqw;
+  border-radius:999px;
+  letter-spacing:.12em;
+}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+@media (forced-colors: active){
+  .choice,.folder,.ticket,.receipt-paper,.card-frame,.act-btn,.priv-btn,.swatch,.chrome-btn,.play-btn{
+    border:2px solid ButtonText !important;
+  }
+}
+</style>
+</head>
+<body>
+<div id="backdrop" aria-hidden="true"></div>
+<button class="desk-nav" id="navPrev" style="left:calc(50% - min(calc(100dvh - 30px),920px)*9/32 - 82px)" aria-label="Previous slide">&#8249;</button>
+<button class="desk-nav" id="navNext" style="right:calc(50% - min(calc(100dvh - 30px),920px)*9/32 - 82px)" aria-label="Next slide">&#8250;</button>
+
+<main class="stage" id="stage" aria-label="Gemini Wrapped story">
+  <div class="bars" id="bars" aria-hidden="true"></div>
+  <header class="chrome" id="chrome">
+    <span class="chrome-brand">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 2C12.75 7.6 16.4 11.25 22 12C16.4 12.75 12.75 16.4 12 22C11.25 16.4 7.6 12.75 2 12C7.6 11.25 11.25 7.6 12 2Z" fill="currentColor"/>
+      </svg>
+      <span id="chromeTitle">Gemini Wrapped</span>
+    </span>
+    <span class="chrome-btns">
+      <button id="btnSound" class="chrome-btn" type="button" aria-label="Mute sound">
+        <span class="eq off" id="eqBars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span id="sndLbl">Sound</span>
+      </button>
+      <button id="btnPause" class="chrome-btn ico-only" type="button" aria-label="Pause">
+        <svg viewBox="0 0 24 24" id="icoPause" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+      </button>
+    </span>
+  </header>
+
+  <div id="slides"></div>
+  <div id="liveAnnounce" class="sr-only" aria-live="polite"></div>
+  <div class="paused-badge" aria-hidden="true"><span>PAUSED</span></div>
+</main>
+
+<script id="wrapped-data" type="application/json">/*__WRAPPED_DATA__*/null</script>
+<script>
+"use strict";
+
+/* ============================== generic sample data (?demo=1) ============================== */
+const DEMO = {"year":2026,"name":"Alex","coverage":{"firstDay":"2026-01-11","lastDay":"2026-12-03","partial":false},"totals":{"sessions":318,"prompts":4610,"replies":41200,"activeHours":284,"minutes":17040,"geminiHours":396,"activeDays":164,"longestStreak":27,"streakEnd":"2026-05-18","tokens":8420000000,"input":164000000,"output":34800000,"cacheRead":8221200000,"geminiWords":1260000,"thinkingWords":3540000,"thinkingRatio":2.8,"timeDilation":1.39,"promptWords":138000,"linesWritten":348000,"filesTouched":3290,"subagents":312,"commits":342,"pushes":180,"webSearches":520,"webFetches":74,"toolCalls":64200,"projects":16,"medianSessionMin":26,"chats":0,"codeSessions":318},"value":{"usd":1180,"perActiveDay":12.4,"topPct":15},"models":[{"name":"Gemini 4 Hydrogen","msgs":19200,"share":0.47,"usd":610},{"name":"Gemini 3.8 Flash","msgs":13400,"share":0.33,"usd":260},{"name":"Gemini 4 Neon","msgs":5200,"share":0.13,"usd":195},{"name":"Gemini 4 Carbon","msgs":2100,"share":0.05,"usd":80},{"name":"Gemini 3.6 Flash","msgs":1300,"share":0.02,"usd":35}],"modelTimeline":[{"month":"2026-02","top":"Gemini 3 Flash","share":0.76,"msgs":1900},{"month":"2026-05","top":"Gemini 3.8 Flash","share":0.68,"msgs":6800},{"month":"2026-08","top":"Gemini 3.8 Flash","share":0.61,"msgs":9400},{"month":"2026-10","top":"Gemini 4 Neon","share":0.52,"msgs":8200},{"month":"2026-12","top":"Gemini 4 Hydrogen","share":0.84,"msgs":10400}],"projects":[{"name":"launch-studio","hours":118.4,"sessions":82,"prompts":1480},{"name":"api-worker","hours":64.2,"sessions":51,"prompts":860},{"name":"docs-engine","hours":41.5,"sessions":36,"prompts":510},{"name":"cli-toolkit","hours":24.8,"sessions":21,"prompts":280},{"name":"notes-app","hours":14.2,"sessions":12,"prompts":140}],"skills":[{"name":"frontend-craft","count":72},{"name":"web-guidance","count":54},{"name":"code-audit","count":38},{"name":"db-migrations","count":21},{"name":"deploy-check","count":15}],"slash":[{"name":"plan","count":29},{"name":"grill-me","count":21},{"name":"goal","count":14},{"name":"boost","count":9}],"tools":[{"name":"Read File","count":22400},{"name":"Run Command","count":17600},{"name":"Edit File","count":10900},{"name":"Write File","count":4800},{"name":"Grep Search","count":3200},{"name":"MCP","count":2100}],"mcp":[{"name":"github","count":820},{"name":"vercel","count":540},{"name":"postgres","count":390}],"agentTypes":[{"name":"explorer","count":124},{"name":"browser","count":86},{"name":"reviewer","count":52}],"langs":[{"name":"TypeScript","share":0.44},{"name":"Python","share":0.23},{"name":"JavaScript","share":0.13},{"name":"CSS","share":0.09},{"name":"Markdown","share":0.07},{"name":"Shell","share":0.04}],"useCases":[{"name":"Building apps & sites","share":0.45},{"name":"Fixing bugs","share":0.18},{"name":"Automation & agents","share":0.14},{"name":"Design & media","share":0.11},{"name":"DevOps & setup","share":0.07},{"name":"Research & learning","share":0.05}],"clock":{"hours":[26,10,4,1,1,2,9,38,145,280,360,390,310,350,420,440,390,320,280,310,395,465,340,120],"peakHour":21,"peakLabel":"9 PM","label":"Night Owl"},"weekdays":[380,680,820,760,910,610,450],"heat":{},"biggestDay":{"date":"2026-08-19","prompts":162,"hours":8.6,"geminiHours":14.1,"sessions":8},"longestSession":{"project":"launch-studio","minutes":412,"date":"2026-10-14","prompts":78},"receipts":{"goodCatch":24,"absolutelyRight":6,"please":118,"thanks":84,"sorry":8,"swears":12,"pushback":52,"interrupts":28,"overloaded":96,"checkpoints":178,"allCaps":7,"questions":1090,"wow":39},"firstPrompt":{"date":"2026-01-11","text":"help me design a fast local-first developer CLI with live previews","project":"launch-studio"},"personality":{"key":"architect","name":"The Architect","tagline":"You came to build, and you built a lot.","desc":"Most of your Gemini time went into creating things: new files, big edits, whole systems. You think in blueprints and let Gemini lay the bricks.","colors":["#0F4CFF","#6BE4FF"],"runnerUp":"The Shipper","code":"BDOM","legend":[{"letter":"B","word":"Builder"},{"letter":"D","word":"Delegator"},{"letter":"O","word":"Owl"},{"letter":"M","word":"Marathon"}],"traits":[{"label":"Builder","value":.72},{"label":"Night owl","value":.48},{"label":"Orchestrator","value":.58},{"label":"Marathoner","value":.44}]}};
+(function seedDemoHeat(){const d=new Date(2026,0,11);for(let i=0;i<320;i++){const r=Math.sin(i*1.65)*.5+.5;if(r>.33){DEMO.heat[d.toISOString().slice(0,10)]=Math.round(r*60)}d.setDate(d.getDate()+1)}})();
+
+const rawText = document.getElementById('wrapped-data').textContent.trim();
+let D; try { D = JSON.parse(rawText); } catch { D = null; }
+const params = new URLSearchParams(location.search);
+if (!D || params.has('demo')) D = DEMO;
+const MUTED_START = params.has('mute');
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ============================== helpers ============================== */
+const $ = s => document.querySelector(s);
+const fmt = n => Math.round(n || 0).toLocaleString('en-US');
+const short = n => {
+  n = n || 0; const a = Math.abs(n);
+  if (a >= 1e12) return (n/1e12).toFixed(2).replace(/\.?0+$/,'') + 'T';
+  if (a >= 1e9)  return (n/1e9).toFixed(2).replace(/\.?0+$/,'') + 'B';
+  if (a >= 1e6)  return (n/1e6).toFixed(1).replace(/\.0$/,'') + 'M';
+  if (a >= 1e4)  return (n/1e3).toFixed(0) + 'K';
+  return fmt(n);
+};
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const MON3 = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const dt = k => { const [y,m,d] = k.split('-').map(Number); return new Date(y, m-1, d); };
+const dateLong = k => { const d = dt(k); return `${MONTHS[d.getMonth()]} ${d.getDate()}`; };
+const pct = x => { const p = (x || 0) * 100; return p >= 10 ? Math.round(p)+'%' : p >= 1 ? p.toFixed(1).replace(/\.0$/,'')+'%' : '<1%'; };
+const plural = (n, w, ws) => `${fmt(n)} ${n === 1 ? w : (ws || w + 's')}`;
+const fitSize = (str, max = 38) => Math.min(max, 146 / Math.max(1, String(str).length));
+
+const T = D.totals || {};
+const YEAR = D.year || new Date().getFullYear();
+const firstName = D.name && D.name !== 'You' ? D.name : null;
+const topModel = (D.models || [])[0];
+const CH = D.chat || null;
+const hours = T.activeHours || 0;
+const useMin = hours < 2;
+const timeN = useMin ? Math.max(1, T.minutes || Math.round(hours * 60)) : hours;
+const timeU = useMin ? 'minutes' : 'hours';
+const thinkRatio = T.thinkingRatio || (T.geminiWords > 0 ? Math.round(((T.thinkingWords || 0) / T.geminiWords) * 10) / 10 : 0);
+
+/* ============================== original 122 BPM Nu-Disco / Rhodes Synth-Pop Soundtrack ============================== */
+const Soundtrack = (() => {
+  let ctx, master, comp, verbIn, delayIn, noise, analyser, freq;
+  let timer = 0, step = 0, nextT = 0, energy = 1, muted = MUTED_START, started = false;
+  const BPM = 122, SPB = 60 / BPM / 4, VOL = 0.86;
+  const f = n => 440 * Math.pow(2, (n - 69) / 12);
+  // Original progression in E Major / C# Minor: C#m9 -> Amaj9 -> Eadd9 -> B6/9
+  const CHORDS = [
+    [49, 56, 59, 63, 66],
+    [45, 52, 56, 59, 61],
+    [52, 56, 59, 63, 66],
+    [47, 54, 56, 61, 63],
+  ];
+  const BASS_ROOT = [37, 33, 40, 35];
+  // Syncopated nu-disco octave bass pattern (16 steps)
+  const BASS_PAT = [0, -1, 12, 0, -1, -1, 0, 12, -1, 0, -1, 12, 0, -1, 12, 7];
+  // Sparkling melodic prism hook over each bar
+  const LEAD_PAT = [
+    [76, -1, 75, -1, 73, -1, 71, 73, -1, 76, -1, 78, -1, 76, -1, -1],
+    [76, -1, 73, -1, 71, -1, 68, 71, -1, 73, -1, 76, -1, 75, -1, -1],
+    [76, -1, 78, -1, 80, -1, 76, 75, -1, 73, -1, 71, -1, 73, -1, -1],
+    [75, -1, 73, -1, 71, -1, 68, 71, -1, 75, -1, 78, -1, 76, -1, -1],
+  ];
+
+  function init() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;
+    ctx = new AC();
+    analyser = ctx.createAnalyser();
+    analyser.fftSize = 64;
+    freq = new Uint8Array(analyser.frequencyBinCount);
+
+    comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -12; comp.ratio.value = 4.5;
+    master = ctx.createGain();
+    master.gain.value = 0;
+    master.connect(comp);
+    comp.connect(analyser);
+    analyser.connect(ctx.destination);
+
+    // Bright studio hall reverb
+    const conv = ctx.createConvolver();
+    const len = Math.floor(ctx.sampleRate * 2.1);
+    const ib = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) {
+      const d = ib.getChannelData(c);
+      for (let i = 0; i < len; i++) d[i] = (Math.random()*2 - 1) * Math.pow(1 - i/len, 3.2);
+    }
+    conv.buffer = ib;
+    verbIn = ctx.createGain();
+    const vg = ctx.createGain(); vg.gain.value = .28;
+    verbIn.connect(conv); conv.connect(vg); vg.connect(master);
+
+    // Dotted-16th shimmer echo
+    const dl = ctx.createDelay(1); dl.delayTime.value = SPB * 3;
+    const fb = ctx.createGain(); fb.gain.value = .28;
+    const dg = ctx.createGain(); dg.gain.value = .2;
+    delayIn = ctx.createGain();
+    delayIn.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(dg); dg.connect(master);
+
+    noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+    const nd = noise.getChannelData(0);
+    for (let i = 0; i < nd.length; i++) nd[i] = Math.random()*2 - 1;
+    return true;
+  }
+
+  const env = (g, t, a, pk, dec) => {
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(pk, t + a);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + a + dec);
+  };
+  function nsrc(t, dur) {
+    const s = ctx.createBufferSource(); s.buffer = noise;
+    s.start(t, Math.random()); s.stop(t + dur); return s;
+  }
+
+  // Warm Electric Rhodes chord voice (sine body + metallic tine overtone)
+  function rhodes(t, notes, dur, v = 1) {
+    const bus = ctx.createGain();
+    bus.gain.setValueAtTime(0.0001, t);
+    bus.gain.exponentialRampToValueAtTime(.16 * v, t + .018);
+    bus.gain.exponentialRampToValueAtTime(.075 * v, t + .45);
+    bus.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    bus.connect(master);
+    bus.connect(verbIn);
+    notes.forEach((n, idx) => {
+      const o1 = ctx.createOscillator();
+      o1.type = 'sine'; o1.frequency.value = f(n);
+      o1.detune.value = (idx % 2 ? 3.5 : -3.5);
+      o1.connect(bus); o1.start(t); o1.stop(t + dur + .08);
+
+      // Electric piano tine ping
+      const o2 = ctx.createOscillator(), g2 = ctx.createGain();
+      o2.type = 'triangle'; o2.frequency.value = f(n) * 3;
+      env(g2, t, .003, .022 * v, .18);
+      o2.connect(g2); g2.connect(master); o2.start(t); o2.stop(t + .22);
+    });
+  }
+
+  // Funky French-House synth bass
+  function discoBass(t, n, dur, v = 1) {
+    const o = ctx.createOscillator(), sub = ctx.createOscillator(), lp = ctx.createBiquadFilter(), g = ctx.createGain();
+    o.type = 'sawtooth'; o.frequency.value = f(n);
+    sub.type = 'sine'; sub.frequency.value = f(n);
+    lp.type = 'lowpass'; lp.Q.value = 3.2;
+    lp.frequency.setValueAtTime(2200, t);
+    lp.frequency.exponentialRampToValueAtTime(340, t + dur);
+    env(g, t, .004, .28 * v, dur);
+    o.connect(lp); sub.connect(lp); lp.connect(g); g.connect(master);
+    o.start(t); sub.start(t); o.stop(t + dur + .05); sub.stop(t + dur + .05);
+  }
+
+  // Tight nu-disco drums
+  function kick(t, v = 1, boom = 0) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.setValueAtTime(165, t);
+    o.frequency.exponentialRampToValueAtTime(44, t + .11 + boom * .15);
+    env(g, t, .002, .95 * v, .26 + boom);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + .45 + boom);
+  }
+  function clap(t, v = 1) {
+    [0, .011, .022].forEach((off, i) => {
+      const s = nsrc(t + off, .18), bp = ctx.createBiquadFilter(), g = ctx.createGain();
+      bp.type = 'bandpass'; bp.frequency.value = 1850; bp.Q.value = 1.1;
+      env(g, t + off, .001, (i === 2 ? .32 : .16) * v, i === 2 ? .14 : .04);
+      s.connect(bp); bp.connect(g); g.connect(master); g.connect(verbIn);
+    });
+  }
+  function hat(t, open = false, v = 1) {
+    const dur = open ? .22 : .048;
+    const s = nsrc(t, dur + .03), hp = ctx.createBiquadFilter(), g = ctx.createGain();
+    hp.type = 'highpass'; hp.frequency.value = open ? 6800 : 8800;
+    env(g, t, .001, (open ? .15 : .09) * v, dur);
+    s.connect(hp); hp.connect(g); g.connect(master);
+  }
+
+  // Sparkling prism synth lead
+  function lead(t, n, v = 1) {
+    const o = ctx.createOscillator(), lp = ctx.createBiquadFilter(), g = ctx.createGain();
+    o.type = 'triangle'; o.frequency.value = f(n);
+    lp.type = 'lowpass'; lp.frequency.setValueAtTime(5200, t); lp.frequency.exponentialRampToValueAtTime(1100, t + .24);
+    env(g, t, .004, .18 * v, .26);
+    o.connect(lp); lp.connect(g); g.connect(master); g.connect(delayIn);
+    o.start(t); o.stop(t + .32);
+  }
+
+  function chime(t, n, v = 1) {
+    [1, 2.005].forEach((m, i) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = f(n) * m;
+      env(g, t, .004, (.12 / (i + 1)) * v, 1.1 / (i + 1));
+      o.connect(g); g.connect(master); g.connect(verbIn);
+      o.start(t); o.stop(t + 1.3);
+    });
+  }
+
+  function schedule(s, t) {
+    if (muted || energy <= 0) return;
+    const bar = Math.floor(s / 16) % 4, i = s % 16, E = energy;
+
+    // Rhodes electric piano stabs (syncopated groove!)
+    if (i === 0 || (E >= 2 && i === 6) || (E >= 3 && i === 11)) {
+      rhodes(t, CHORDS[bar], i === 0 ? SPB * (E >= 2 ? 6.5 : 15) : SPB * 4.5, E >= 2 ? 1.0 : .9);
+    }
+    // Warm bass pulse on E=1, full disco octave bassline on E>=2
+    if (E === 1 && (i === 0 || i === 10)) {
+      discoBass(t, BASS_ROOT[bar], SPB * 3.8, .55);
+    } else if (E >= 2 && BASS_PAT[i] >= 0) {
+      discoBass(t, BASS_ROOT[bar] + BASS_PAT[i], SPB * 1.4, E >= 3 ? .95 : .78);
+    }
+    // Four-on-the-floor kick
+    if (E >= 2 && (i === 0 || i === 4 || i === 8 || i === 12)) kick(t, E >= 3 ? 1.0 : .82);
+    // Layered handclap on 2 and 4
+    if (E >= 3 && (i === 4 || i === 12)) clap(t, .92);
+    // Crisp hats + disco offbeat open hat
+    if (E >= 2 && i % 4 === 2) hat(t, E >= 3, E >= 3 ? .9 : .7);
+    if (E >= 2 && (i % 2 === 1)) hat(t, false, .52);
+    // Melodic hook on E>=3 and bright octave double on E>=4
+    if (E >= 3 && LEAD_PAT[bar][i] > 0) {
+      lead(t, LEAD_PAT[bar][i], E >= 4 ? .95 : .68);
+      if (E >= 4 && i % 4 === 0) chime(t, LEAD_PAT[bar][i] + 12, .52);
+    }
+  }
+
+  function tick() {
+    if (!ctx || ctx.state !== 'running') return;
+    if (nextT < ctx.currentTime) nextT = ctx.currentTime + .02;
+    while (nextT < ctx.currentTime + .16) {
+      schedule(step, nextT);
+      nextT += SPB;
+      step++;
+    }
+  }
+
+  return {
+    get on() { return started && !muted; },
+    get muted() { return muted; },
+    start() {
+      if (!started) {
+        if (!init()) return;
+        started = true;
+        nextT = ctx.currentTime + .03;
+        timer = setInterval(tick, 24);
+      }
+      const go = () => { nextT = Math.max(nextT, ctx.currentTime + .02); this.applyVol(); tick(); };
+      if (ctx.state === 'suspended') ctx.resume().then(go).catch(() => {});
+      else go();
+    },
+    wake() {
+      if (ctx && started && !muted && ctx.state === 'suspended') {
+        ctx.resume().then(() => { nextT = ctx.currentTime + .02; this.applyVol(); tick(); }).catch(() => {});
+      }
+    },
+    applyVol() {
+      if (!ctx) return;
+      const t = ctx.currentTime;
+      master.gain.cancelScheduledValues(t);
+      master.gain.setValueAtTime(master.gain.value, t);
+      master.gain.linearRampToValueAtTime(muted ? 0 : VOL, t + .18);
+    },
+    toggle() {
+      muted = !muted;
+      if (muted) this.applyVol();
+      else this.start();
+      return muted;
+    },
+    suspend() { ctx && ctx.suspend(); },
+    resume() { ctx && started && !muted && ctx.resume(); },
+    setEnergy(e) { energy = e; },
+    riser(dur) {
+      if (!ctx || muted) return;
+      const t = ctx.currentTime + .02;
+      const s = nsrc(t, dur), bp = ctx.createBiquadFilter(), g = ctx.createGain();
+      bp.type = 'bandpass'; bp.Q.value = 3.2;
+      bp.frequency.setValueAtTime(340, t);
+      bp.frequency.exponentialRampToValueAtTime(6400, t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(.22, t + dur);
+      g.gain.linearRampToValueAtTime(0, t + dur + .05);
+      s.connect(bp); bp.connect(g); g.connect(master);
+    },
+    drop() {
+      if (!ctx || muted) return;
+      const t = ctx.currentTime + .02;
+      kick(t, 1.25, .6);
+      rhodes(t, [52, 56, 59, 64, 68], 1.5, 1.15);
+      [76, 80, 83, 88].forEach((n, i) => chime(t + i * .06, n, .85));
+      step = Math.ceil(step / 16) * 16;
+      nextT = Math.max(nextT, t + .04);
+    },
+    sparkle() {
+      if (!ctx || muted) return;
+      const t = ctx.currentTime + .02;
+      [76, 80, 83, 88].forEach((n, i) => chime(t + i * .075, n, .78));
+    },
+    tap() {
+      if (!ctx || muted) return;
+      const t = ctx.currentTime;
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'triangle'; o.frequency.value = 1420;
+      env(g, t, .001, .045, .028);
+      o.connect(g); g.connect(master); o.start(t); o.stop(t + .05);
+    },
+    levels() {
+      if (!analyser || !this.on) return [0, 0, 0, 0];
+      analyser.getByteFrequencyData(freq);
+      return [freq[1]/255, freq[3]/255, freq[6]/255, freq[11]/255];
+    },
+  };
+})();
+
+/* ============================== Live Cover Optical Prism Canvas ============================== */
+function mountPrismCanvas(canvas) {
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let raf = 0;
+  function render(ms) {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const W = Math.max(1, Math.floor(rect.width)), H = Math.max(1, Math.floor(rect.height));
+    if (canvas.width !== W * dpr || canvas.height !== H * dpr) {
+      canvas.width = W * dpr; canvas.height = H * dpr;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = '#090B11';
+    ctx.fillRect(0, 0, W, H);
+
+    const t = REDUCED ? 0.4 : ms * 0.00055;
+    const cx = W * .56, cy = H * .44, R = Math.min(W, H) * .25;
+
+    // Subtle precision optical tick grid
+    ctx.strokeStyle = 'rgba(255,255,255,.045)';
+    ctx.lineWidth = 1;
+    const step = Math.max(24, Math.floor(W / 10));
+    for (let x = step; x < W; x += step) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let y = step; y < H; y += step) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+    // Incoming pure white optical beam from upper-left
+    const entryX = cx - R * .48, entryY = cy - R * .06;
+    const beamIn = ctx.createLinearGradient(0, cy - H * .16, entryX, entryY);
+    beamIn.addColorStop(0, 'rgba(255,255,255,.05)');
+    beamIn.addColorStop(1, 'rgba(255,255,255,.95)');
+    ctx.strokeStyle = beamIn;
+    ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.moveTo(-10, cy - H * .16); ctx.lineTo(entryX, entryY); ctx.stroke();
+
+    // Refracted Google 4-color spectral rays exiting the Gemini crystal star
+    const exitX = cx + R * .34, exitY = cy + R * .02;
+    const rays = [
+      { col: '#4285F4', spread: -.24, w: 22 },
+      { col: '#34A853', spread: -.08, w: 20 },
+      { col: '#FBBC05', spread:  .08, w: 20 },
+      { col: '#EA4335', spread:  .24, w: 22 },
+    ];
+    rays.forEach((r, idx) => {
+      const sway = Math.sin(t * 1.4 + idx * .55) * .022;
+      const ang = .16 + r.spread + sway;
+      const ex = W + 40, ey = exitY + Math.tan(ang) * (ex - exitX);
+      const grad = ctx.createLinearGradient(exitX, exitY, ex, ey);
+      grad.addColorStop(0, r.col);
+      grad.addColorStop(1, 'rgba(9,11,17,0)');
+      ctx.fillStyle = grad;
+      ctx.globalAlpha = .78;
+      ctx.beginPath();
+      ctx.moveTo(exitX, exitY - 4);
+      ctx.lineTo(ex, ey - r.w * 2.2);
+      ctx.lineTo(ex, ey + r.w * 2.2);
+      ctx.lineTo(exitX, exitY + 4);
+      ctx.closePath();
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+
+    // Faceted Gemini 4-point crystal star
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(Math.sin(t) * .06);
+    const starPath = (rad) => {
+      ctx.beginPath();
+      ctx.moveTo(0, -rad);
+      ctx.quadraticCurveTo(rad * .14, -rad * .14, rad, 0);
+      ctx.quadraticCurveTo(rad * .14, rad * .14, 0, rad);
+      ctx.quadraticCurveTo(-rad * .14, rad * .14, -rad, 0);
+      ctx.quadraticCurveTo(-rad * .14, -rad * .14, 0, -rad);
+      ctx.closePath();
+    };
+    const sg = ctx.createLinearGradient(-R, -R, R, R);
+    sg.addColorStop(0, 'rgba(66,133,244,.38)');
+    sg.addColorStop(.36, 'rgba(52,168,83,.22)');
+    sg.addColorStop(.68, 'rgba(251,188,5,.25)');
+    sg.addColorStop(1, 'rgba(234,67,53,.32)');
+    starPath(R * 1.05);
+    ctx.fillStyle = sg;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.88)';
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+
+    // Inner bright crystal core
+    starPath(R * .42);
+    ctx.fillStyle = 'rgba(255,255,255,.92)';
+    ctx.fill();
+    ctx.restore();
+
+    if (!REDUCED) raf = requestAnimationFrame(render);
+  }
+  raf = requestAnimationFrame(render);
+  return () => cancelAnimationFrame(raf);
+}
+
+/* ============================== Themes (all verified >= 4.5:1 contrast) ============================== */
+const THEMES = {
+  obsidian:  { bg:'#090B11', fg:'#F8F9FA', ac:'#4285F4' },
+  cobalt:    { bg:'#1A73E8', fg:'#FFFFFF', ac:'#FBBC05' },
+  chalk:     { bg:'#F8F9FA', fg:'#0C0E14', ac:'#1A73E8' },
+  cadmium:   { bg:'#FBBC05', fg:'#0B0D12', ac:'#1A73E8' },
+  vermilion: { bg:'#EA4335', fg:'#0B0D12', ac:'#F8F9FA' },
+  indigo:    { bg:'#283593', fg:'#FFFFFF', ac:'#FBBC05' },
+  emerald:   { bg:'#0D5B2B', fg:'#B9F6CA', ac:'#FBBC05' },
+  cyan:      { bg:'#7CC4FA', fg:'#0A0D14', ac:'#1A73E8' },
+  rose:      { bg:'#FF8AB4', fg:'#0C0E14', ac:'#283593' },
+};
+
+/* Unique geometric SVG emblems for the 12 archetypes */
+function archetypeEmblem(key) {
+  const m = {
+    architect: '<rect x="5" y="5" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"/><line x1="5" y1="12" x2="19" y2="12" stroke="currentColor" stroke-width="1.6"/><line x1="12" y1="5" x2="12" y2="19" stroke="currentColor" stroke-width="1.6"/>',
+    owl:       '<path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5Z" fill="none" stroke="currentColor" stroke-width="2"/>',
+    lark:      '<circle cx="12" cy="14" r="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4v3M4 14h2M18 14h2M6.3 8.3l1.5 1.5M17.7 8.3l-1.5 1.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    delegator: '<circle cx="12" cy="6" r="2.5" fill="currentColor"/><circle cx="6" cy="18" r="2.5" fill="currentColor"/><circle cx="18" cy="18" r="2.5" fill="currentColor"/><path d="M12 8.5v4l-6 3M12 12.5l6 3" stroke="currentColor" stroke-width="1.8"/>',
+    shipper:   '<path d="M4 17l8-11 8 11H4Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><line x1="12" y1="10" x2="12" y2="17" stroke="currentColor" stroke-width="2"/>',
+    toolsmith: '<polygon points="12,3 20,7.5 20,16.5 12,21 4,16.5 4,7.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/>',
+    marathoner:'<path d="M4 12h4l2.5-6 3 12 2.5-6h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+    speedrunner:'<polygon points="13,2 4,14 11,14 10,22 20,10 13,10" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+    wordsmith: '<path d="M4 19h16M6 15L15 6l3 3-9 9H6v-3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+    detective: '<circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><line x1="15" y1="15" x2="20.5" y2="20.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
+    explorer:  '<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><polygon points="12,6 14.5,12 12,18 9.5,12" fill="currentColor"/>',
+    diplomat:  '<circle cx="9" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="15" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/>',
+  };
+  return `<svg viewBox="0 0 24 24" aria-hidden="true">${m[key] || m.architect}</svg>`;
+}
+
+/* ============================== Slides ============================== */
+const S = [];
+const add = o => S.push(Object.assign({ dur: 7600, energy: 2 }, o));
+
+// 1. Cover — Live Optical Prism
+add({
+  id: 'cover', title: `Your ${YEAR} Gemini Wrapped`, theme: 'obsidian', dur: 0, energy: 0,
+  html: () => `
+    <canvas id="prismCanvas" aria-hidden="true"></canvas>
+    <div class="content">
+      <div class="mono a" style="--d:.08s;font-size:2.9cqw;letter-spacing:.12em;color:#6BE4FF">${YEAR} &#183; ${firstName ? esc(firstName).toUpperCase() : 'LOCAL EDITION'}</div>
+      <h1 class="h1 a mt2" style="--d:.16s;font-size:17.5cqw;color:#FFFFFF">Your<br>Gemini<br>Wrapped</h1>
+      <div class="spacer"></div>
+      <div class="body a" style="--d:.35s;max-width:74cqw;color:#C8D8F0">Every prompt, chain of thought, model shift, and midnight build—compiled locally on your computer.</div>
+      <div class="a mt3" style="--d:.52s">
+        <button class="play-btn" id="startBtn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>
+          <span>Play my year</span>
+        </button>
+      </div>
+      <div class="foot a" style="--d:.68s;color:#93A8C8">Original synth soundtrack included. Zero data uploaded.</div>
+    </div>`,
+  enter(el) {
+    if (this._stop) this._stop();
+    this._stop = mountPrismCanvas(el.querySelector('#prismCanvas'));
+  },
+});
+
+// 2. Opener — Kinetic Swiss Typography
+add({
+  id: 'opener', title: `${YEAR} in motion`, theme: 'cobalt', dur: 5600, energy: 1,
+  html: () => `
+    <div class="content" style="justify-content:center">
+      <div class="rule-line a" style="--d:.05s"></div>
+      <h2 class="h1 a" style="--d:.12s;font-size:15cqw">You asked.</h2>
+      <div class="rule-line a" style="--d:.35s"></div>
+      <div class="h1 a" style="--d:.48s;font-size:15cqw;color:#FFD736">Gemini built.</div>
+      <div class="rule-line a" style="--d:.75s"></div>
+      <div class="h3 a mt2" style="--d:1.0s">Here is what ${YEAR} actually looked like from inside your logs.</div>
+    </div>`,
+});
+
+// 3. First Prompt — Command Card
+if (D.firstPrompt) {
+  const fp = D.firstPrompt;
+  add({
+    id: 'first', title: 'First prompt', theme: 'chalk', dur: 8000, energy: 1,
+    html: () => `
+      <div class="content">
+        <h2 class="h2 a" style="--d:.1s">${dateLong(fp.date)} was line one of ${YEAR}.</h2>
+        <div class="cmd-card a mt3" style="--d:.35s">
+          <div class="cmd-head"><span>${esc(fp.date)}</span><span>${esc(fp.project || 'LOCAL')}</span></div>
+          <div class="cmd-body"><span style="color:#6BE4FF">&gt; </span><span id="typedPrompt"></span><span class="cur" aria-hidden="true"></span></div>
+        </div>
+        <div class="spacer"></div>
+        <div class="body a" style="--d:.95s">${fp.project ? 'Opened inside <b>' + esc(fp.project) + '</b>. ' : ''}Everything else this year grew out of that first message.</div>
+        ${D.coverage?.partial ? `<div class="foot a" style="--d:1.1s">History on this machine starts ${dateLong(D.coverage.firstDay)}.</div>` : ''}
+      </div>`,
+    enter(el) {
+      const s = fp.text.length > 155 ? fp.text.slice(0, 152) + '...' : fp.text;
+      const out = el.querySelector('#typedPrompt');
+      clearInterval(this._t);
+      if (REDUCED) { out.textContent = s; return; }
+      out.textContent = ''; let i = 0;
+      setTimeout(() => {
+        this._t = setInterval(() => {
+          out.textContent = s.slice(0, ++i);
+          if (i >= s.length) clearInterval(this._t);
+        }, Math.max(16, Math.min(52, 1600 / Math.max(1, s.length))));
+      }, 550);
+    },
+  });
+}
+
+// 4. Days Active — 12-Month Rhythm Matrix
+add({
+  id: 'days', title: 'Days active', theme: 'chalk', dur: 8400, energy: 2,
+  html: () => {
+    const vals = Object.values(D.heat || {}).sort((a, b) => a - b);
+    const q = p => vals[Math.floor(p * (vals.length - 1))] || 1;
+    const q1 = q(.25), q2 = q(.55), q3 = q(.82);
+    const col = v => !v ? 'rgba(12,14,20,.08)' : v <= q1 ? '#9BB8FF' : v <= q2 ? '#4D80FF' : v <= q3 ? '#0F4CFF' : '#0C0E14';
+    const months = MONTHS.map((mn, m) => {
+      const first = new Date(YEAR, m, 1), days = new Date(YEAR, m + 1, 0).getDate();
+      const cells = [];
+      for (let i = 0; i < first.getDay(); i++) cells.push('<i style="visibility:hidden"></i>');
+      for (let d = 1; d <= days; d++) {
+        const k = `${YEAR}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+        cells.push(`<i style="background:${col((D.heat || {})[k] || 0)};--d:${(.35 + m*.07 + d*.004).toFixed(3)}s"></i>`);
+      }
+      return `<div><div class="mon-lbl">${MON3[m]}</div><div class="cal">${cells.join('')}</div></div>`;
+    }).join('');
+    return `
+      <div class="content">
+        <h2 class="h1 a" style="--d:.08s">You showed up on <span style="color:#0F4CFF">${fmt(T.activeDays)}</span> days.</h2>
+        <div class="months mt3" aria-hidden="true">${months}</div>
+        <div class="spacer"></div>
+        ${T.longestStreak > 1 ? `<div class="h3 a" style="--d:1.5s">Longest run: <span style="color:#0F4CFF">${plural(T.longestStreak, 'day')} straight</span>${T.streakEnd ? ', ending ' + dateLong(T.streakEnd) : ''}.</div>` : ''}
+      </div>`;
+  },
+});
+
+// 5. Quiz — Quick Ballot
+{
+  const useHours = hours >= 5;
+  const actual = useHours ? hours : (T.prompts || 0);
+  const nice = n => { if (n < 10) return Math.max(1, Math.round(n)); const p = Math.pow(10, Math.floor(Math.log10(n)) - 1); return Math.round(n / p) * p; };
+  let opts = [actual, nice(actual * .4), nice(actual * 2.4)];
+  if (new Set(opts).size < 3) opts = [actual, actual + 8, Math.max(1, Math.round(actual / 3))];
+  opts = opts.map(v => ({ v, right: v === actual })).sort(() => Math.random() - .5);
+  add({
+    id: 'quiz', title: 'Quick check', theme: 'indigo', dur: 0, energy: 2, quiz: true,
+    html: () => `
+      <div class="content">
+        <h2 class="h2 a" style="--d:.1s">Quick guess: how many ${useHours ? 'hours did you spend with Gemini' : 'prompts did you send'} in ${YEAR}?</h2>
+        <div class="spacer"></div>
+        <div class="ballot">
+          ${opts.map((o, i) => `<button class="choice a" type="button" style="--d:${.3 + i*.12}s" data-right="${o.right}"><span>${fmt(o.v)} ${useHours ? 'hrs' : ''}</span><span class="mark" aria-hidden="true"></span></button>`).join('')}
+        </div>
+        <div class="h3 mt2" id="quizMsg" aria-live="polite" style="min-height:8cqw;color:#FFD736"></div>
+      </div>`,
+    enter(el) {
+      delete el.dataset.done;
+      el.querySelector('#quizMsg').textContent = '';
+      el.querySelectorAll('.choice').forEach(b => {
+        b.classList.remove('right', 'wrong');
+        b.querySelector('.mark').textContent = '';
+        b.onclick = e => {
+          e.stopPropagation();
+          if (el.dataset.done) return;
+          el.dataset.done = '1';
+          const ok = b.dataset.right === 'true';
+          el.querySelectorAll('.choice').forEach(x => {
+            if (x.dataset.right === 'true') { x.classList.add('right'); x.querySelector('.mark').textContent = '✓'; }
+            else { x.classList.add('wrong'); x.querySelector('.mark').textContent = '✕'; }
+          });
+          el.querySelector('#quizMsg').textContent = ok ? 'Spot on. You know your own rhythm.' : 'Close—here is the real count.';
+          ok ? Soundtrack.sparkle() : Soundtrack.tap();
+          Player.resumeAfter(1900);
+        };
+      });
+    },
+  });
+}
+
+// 6. Hours & Parallel Agent Time
+add({
+  id: 'hours', title: 'Hours with Gemini', theme: 'rose', dur: 8000, energy: 3, cue: 'drop',
+  html: () => `
+    <div class="content">
+      <div class="h2 a" style="--d:.1s">You logged</div>
+      <div class="mega snap mt1" style="--d:.22s;font-size:${fitSize(fmt(timeN), 42)}cqw" data-count="${timeN}">${fmt(timeN)}</div>
+      <h2 class="h2 a mt1" style="--d:.36s">${timeU} with Gemini.</h2>
+      <div class="spacer"></div>
+      <div class="rule-line a" style="--d:.7s"></div>
+      <div class="h3 a" style="--d:.85s">That's ${hours >= 48 ? fmt(Math.round(hours / 24)) + ' full days' : hours >= 8 ? Math.round(hours / 8) + ' full workdays' : 'a strong start'} across ${plural(T.sessions, 'session')}.</div>
+      ${T.geminiHours > hours * 1.03 ? `<div class="body a mt2" style="--d:1.25s">With parallel agents running side by side, Gemini put in <b>${fmt(T.geminiHours)} agent-hours</b> for you.</div>` : ''}
+    </div>`,
+});
+
+// 7. The Thinking Iceberg — Uniquely Gemini!
+{
+  const thinkW = T.thinkingWords || 0;
+  const replyW = T.geminiWords || 0;
+  const novels = Math.max(1, Math.round((thinkW + replyW) / 80000));
+  add({
+    id: 'iceberg', title: 'Beneath the surface', theme: 'chalk', dur: 8800, energy: 3,
+    html: () => `
+      <div class="content">
+        <h2 class="h2 a" style="--d:.08s">${thinkW > replyW ? `Gemini thought ${thinkRatio}&times; deeper than it spoke.` : `${fmt(T.prompts)} prompts sent.`}</h2>
+        <div class="iceberg a" style="--d:.28s">
+          <div class="ice-top">
+            <div class="mono" style="font-size:2.4cqw;font-weight:700;text-transform:uppercase">Above the surface · Visible replies</div>
+            <div class="h1" style="font-size:11.5cqw">${short(replyW)} words</div>
+            <div class="body" style="font-size:3.5cqw">Answering your <b>${fmt(T.prompts)} prompts</b> (${short(T.promptWords)} words).</div>
+          </div>
+          <div class="ice-waterline" aria-hidden="true"></div>
+          <div class="ice-deep">
+            <div class="mono" style="font-size:2.4cqw;font-weight:700;text-transform:uppercase;color:#6BE4FF">Beneath the surface · Private chain of thought</div>
+            <div class="h1" style="font-size:13.5cqw;color:#FFD736">${thinkW > 0 ? short(thinkW) + ' words' : short(T.tokens) + ' tokens'}</div>
+            <div class="body" style="font-size:3.6cqw;color:#DCE8FF">${thinkW > 0 ? `Hidden reasoning before answering—roughly <b>${fmt(novels)} novels</b> combined.` : `Total token throughput across your ${YEAR} chats.`}</div>
+          </div>
+        </div>
+      </div>`,
+  });
+}
+
+// 8-9. Top Model Tease + Crown & Monthly Evolution
+if (topModel) {
+  add({
+    id: 'model-tease', title: 'Favorite model', theme: 'obsidian', dur: 3600, energy: 2, cue: 'riser',
+    html: () => `
+      <div class="content" style="justify-content:center">
+        <h2 class="h2 a" style="--d:.1s;color:#C8D8F0">Across every model you ran this year,</h2>
+        <div class="h1 a mt2" style="--d:.95s;color:#FFD736;font-size:13cqw">one carried the weight.</div>
+      </div>`,
+  });
+  const lineup = D.models.slice(1, 5);
+  const maxS = D.models[0].share || 1;
+  const tl = (D.modelTimeline || []).slice(-4);
+  add({
+    id: 'model', title: `Top model: ${topModel.name}`, theme: 'cadmium', dur: 9200, energy: 4, cue: 'drop',
+    html: () => `
+      <div class="content">
+        <h2 class="mega snap" style="--d:.12s;font-size:${fitSize(topModel.name.split(' ').reduce((a, w) => w.length > a.length ? w : a, ''), 30)}cqw;line-height:.88">${topModel.name.split(' ').map(esc).join('<br>')}</h2>
+        <div class="h3 a mt2" style="--d:.55s">${pct(topModel.share)} of your year ran on ${esc(topModel.name)}.</div>
+        <div class="spacer"></div>
+        ${lineup.length ? `
+        <div class="bars-list a" style="--d:.85s">
+          ${lineup.map((m, i) => `<div class="brow"><span class="bl">${i+2}. ${esc(m.name)}</span><span class="bt"><span class="bf" data-w="${Math.max(4, m.share / maxS * 100)}" style="background:#0B0D12"></span></span><span class="bv">${pct(m.share)}</span></div>`).join('')}
+        </div>` : ''}
+        ${tl.length > 1 ? `
+        <div class="evo-strip a" style="--d:1.25s">
+          ${tl.map(x => {
+            const mIdx = Number(x.month.split('-')[1]) - 1;
+            return `<div class="evo-cell"><div class="em">${MON3[mIdx] || x.month}</div><div class="en">${esc(x.top.replace(/^Gemini /,''))}</div></div>`;
+          }).join('')}
+        </div>` : ''}
+      </div>`,
+  });
+}
+
+// 10. Top Workspaces — Archival Folder Stack
+if ((D.projects || []).length > 1) {
+  const projs = D.projects.slice(0, 5);
+  add({
+    id: 'projects', title: 'Top workspaces', theme: 'chalk', dur: 8400, energy: 3,
+    html: () => `
+      <div class="content">
+        <h2 class="h2 a" style="--d:.08s">Where you spent your year.</h2>
+        <div class="folder-stack">
+          ${projs.map((p, i) => `
+            <div class="folder ${i === 0 ? 'top' : ''} wipe" style="--d:${.25 + i*.13}s">
+              <span class="fn" style="color:${i === 0 ? '#6BE4FF' : '#0F4CFF'}">0${i+1}</span>
+              <span class="ft">
+                <b>${esc(p.name)}</b>
+                <small>${p.hours} hours &#183; ${plural(p.sessions, 'session')} &#183; ${plural(p.prompts, 'prompt')}</small>
+              </span>
+            </div>`).join('')}
+        </div>
+      </div>`,
+  });
+}
+
+// 10b. Gemini Web App Chats (optional --chat)
+if (CH && CH.conversations) {
+  add({
+    id: 'chat', title: 'Gemini app chats', theme: 'cyan', dur: 8200, energy: 3,
+    html: () => `
+      <div class="content">
+        <div class="mega snap" style="--d:.12s;font-size:${fitSize(fmt(CH.conversations), 34)}cqw" data-count="${CH.conversations}">${fmt(CH.conversations)}</div>
+        <h2 class="h2 a mt1" style="--d:.28s">chats in the Gemini app.</h2>
+        <div class="rule-line a" style="--d:.5s"></div>
+        <div class="h3 a" style="--d:.65s">${fmt(CH.messages)} messages back and forth${CH.attachments ? ` and ${plural(CH.attachments, 'file')} shared` : ''}.</div>
+        <div class="spacer"></div>
+        ${CH.longest ? `<div class="body a" style="--d:1.0s">Longest thread: <b>"${esc(CH.longest.name)}"</b> (${fmt(CH.longest.messages)} messages).</div>` : ''}
+      </div>`,
+  });
+}
+
+// 11. Skills & Slash Commands — Studio Tracklist
+{
+  const list = (D.skills || []).length ? D.skills.slice(0, 5) : (D.slash || []).slice(0, 5);
+  const isSkills = (D.skills || []).length > 0;
+  if (list.length) {
+    add({
+      id: 'skills', title: 'On repeat', theme: 'emerald', dur: 8500, energy: 3,
+      html: () => `
+        <div class="content">
+          <h2 class="h2 a" style="--d:.08s">Your top ${isSkills ? 'skills' : 'slash commands'} on repeat.</h2>
+          <div class="tracklist">
+            ${list.map((s, i) => `
+              <div class="track wipe" style="--d:${.28 + i*.13}s">
+                <span class="tn" style="color:#FFD736">0${i+1}</span>
+                <span class="tt">${isSkills ? '' : '/'}${esc(s.name)}</span>
+                <span class="tc">${s.count}&times;</span>
+              </div>`).join('')}
+          </div>
+          ${isSkills && (D.slash || []).length ? `
+          <div class="chips a" style="--d:1.1s">
+            ${D.slash.slice(0, 4).map(c => `<span class="chip">/${esc(c.name)} &#183; ${c.count}</span>`).join('')}
+          </div>` : ''}
+          <div class="spacer"></div>
+          <div class="body a" style="--d:1.3s"><b>${isSkills ? '' : '/'}${esc(list[0].name)}</b> was your #1 play of ${YEAR}.</div>
+        </div>`,
+    });
+  }
+}
+
+// 12. Gemini's Toolbox
+if ((D.tools || []).length) {
+  const tl = D.tools.slice(0, 6);
+  const max = tl[0].count || 1;
+  const lbl = n => n === 'MCP' ? 'Connectors (MCP)' : n;
+  add({
+    id: 'tools', title: 'Gemini toolbox', theme: 'obsidian', dur: 8000, energy: 3,
+    html: () => `
+      <div class="content">
+        <h2 class="h2 a" style="--d:.08s">Gemini reached for <span style="color:#6BE4FF">${esc(lbl(tl[0].name))}</span> most.</h2>
+        <div class="mega snap mt2" style="--d:.26s;font-size:${fitSize(fmt(tl[0].count), 28)}cqw;color:#FFD736" data-count="${tl[0].count}">${fmt(tl[0].count)}</div>
+        <div class="mono a mt1" style="--d:.42s;font-size:2.6cqw;color:#93A8C8">OUT OF ${fmt(T.toolCalls)} TOTAL TOOL CALLS</div>
+        <div class="spacer"></div>
+        <div class="bars-list a" style="--d:.7s">
+          ${tl.map((t, i) => `<div class="brow"><span class="bl">${esc(lbl(t.name))}</span><span class="bt"><span class="bf" data-w="${Math.max(4, t.count / max * 100)}" style="background:${i === 0 ? '#6BE4FF' : i === 1 ? '#FFD736' : '#F4F7FF'}"></span></span><span class="bv">${short(t.count)}</span></div>`).join('')}
+        </div>
+      </div>`,
+  });
+}
+
+// 13. Genres & Code Languages
+if ((D.langs || []).length || (D.useCases || []).length) {
+  const L = (D.langs || []).slice(0, 6);
+  const U = (D.useCases || []).filter(u => u.name !== 'Everything else').slice(0, 4);
+  const sc = ['#0F4CFF', '#0C0E14', '#F04424', '#3918D6', '#073629', '#FFD736'];
+  add({
+    id: 'langs', title: 'Languages & genres', theme: 'cyan', dur: 8200, energy: 2,
+    html: () => `
+      <div class="content">
+        <h2 class="h1 a" style="--d:.08s">${L.length ? `${esc(L[0].name)} was your main language.` : `${esc(U[0]?.name || 'Building')} led your year.`}</h2>
+        ${L.length ? `
+        <div class="a mt3" aria-hidden="true" style="--d:.32s;display:flex;height:11cqw;border-radius:2.8cqw;overflow:hidden">${L.map((l, i) => `<div style="flex:${l.share};background:${sc[i]}"></div>`).join('')}</div>
+        <div class="tracklist a mt2" style="--d:.48s">
+          ${L.slice(0, 5).map((l, i) => `<div class="track" style="padding:2.2cqw 0"><span aria-hidden="true" style="width:3.6cqw;height:3.6cqw;border-radius:50%;background:${sc[i]};flex:none"></span><span class="tt" style="font-size:4.6cqw">${esc(l.name)}</span><span class="tc">${pct(l.share)}</span></div>`).join('')}
+        </div>` : ''}
+        <div class="spacer"></div>
+        ${U.length ? `<div class="body a" style="--d:1.0s">Top mission genre: <b>${esc(U[0].name)}</b> (${pct(U[0].share)}).</div>` : ''}
+      </div>`,
+  });
+}
+
+// 14. Your Gemini Clock — 24h Swiss Watch Dial
+{
+  const H = D.clock?.hours || new Array(24).fill(0);
+  const mx = Math.max(1, ...H);
+  const ph = D.clock?.peakHour ?? 12;
+  const wd = D.weekdays || new Array(7).fill(0);
+  const mxW = Math.max(1, ...wd);
+  const topDay = DAYS[wd.indexOf(mxW)];
+  const ticks = H.map((v, h) => {
+    const a = (h / 24) * Math.PI * 2 - Math.PI / 2;
+    const r0 = 24, r1 = 24 + (v / mx) * 22;
+    const pk = h === ph;
+    return `<line x1="${(50 + r0*Math.cos(a)).toFixed(1)}" y1="${(50 + r0*Math.sin(a)).toFixed(1)}" x2="${(50 + r1*Math.cos(a)).toFixed(1)}" y2="${(50 + r1*Math.sin(a)).toFixed(1)}" stroke="${pk ? '#FFD736' : '#6BE4FF'}" stroke-width="${pk ? 3.8 : 2.3}" stroke-linecap="round"/>`;
+  }).join('');
+  add({
+    id: 'clock', title: 'Gemini clock', theme: 'obsidian', dur: 8200, energy: 2,
+    html: () => `
+      <div class="content">
+        <h2 class="h1 a" style="--d:.08s">You're ${/^[aeiou]/i.test(D.clock?.label || 'Night') ? 'an' : 'a'} <span style="color:#FFD736">${esc(D.clock?.label || 'Night Owl')}</span>.</h2>
+        <svg viewBox="0 0 100 100" class="snap mt2" role="img" aria-label="24-hour clock peaking at ${esc(D.clock?.peakLabel || '')}" style="--d:.3s;width:76cqw;align-self:center;overflow:visible">
+          <circle cx="50" cy="50" r="47" fill="none" stroke="rgba(255,255,255,.14)" stroke-width=".6"/>
+          <circle cx="50" cy="50" r="22.5" fill="none" stroke="rgba(255,255,255,.22)" stroke-width=".7"/>
+          ${ticks}
+          <text x="50" y="48" text-anchor="middle" fill="#FFD736" style="font:800 8px var(--display)">${esc(D.clock?.peakLabel || '')}</text>
+          <text x="50" y="56" text-anchor="middle" fill="#93A8C8" style="font:600 3px var(--mono)">PEAK HOUR</text>
+          <text x="50" y="-1" text-anchor="middle" fill="#93A8C8" style="font:600 3px var(--mono)">12A</text>
+          <text x="102" y="51" text-anchor="middle" fill="#93A8C8" style="font:600 3px var(--mono)">6A</text>
+          <text x="50" y="103" text-anchor="middle" fill="#93A8C8" style="font:600 3px var(--mono)">12P</text>
+          <text x="-2" y="51" text-anchor="middle" fill="#93A8C8" style="font:600 3px var(--mono)">6P</text>
+        </svg>
+        <div class="spacer"></div>
+        <div class="h3 a" style="--d:1.1s">Busiest day of the week: <span style="color:#6BE4FF">${topDay}</span>.</div>
+      </div>`,
+  });
+}
+
+// 15. Biggest Day — Perforated Ticket Stub
+if (D.biggestDay) {
+  const b = D.biggestDay, ls = D.longestSession;
+  const lsTxt = ls && ls.minutes >= 30 ? (ls.minutes >= 120 ? `${Math.floor(ls.minutes/60)}h ${ls.minutes % 60}m` : `${ls.minutes}m`) : null;
+  add({
+    id: 'bigday', title: 'Biggest day', theme: 'vermilion', dur: 8400, energy: 3, cue: 'drop',
+    html: () => `
+      <div class="content">
+        <h2 class="h1 a" style="--d:.08s">${dateLong(b.date)} went nuclear.</h2>
+        <div class="ticket snap" style="--d:.32s">
+          <div class="ticket-top">
+            <div class="ticket-stat"><b data-count="${b.prompts}">${fmt(b.prompts)}</b><span>Prompts fired</span></div>
+            <div class="ticket-stat"><b>${fmt(b.sessions)}</b><span>Active sessions</span></div>
+            <div class="ticket-stat"><b>${b.geminiHours || b.hours}h</b><span>Gemini work</span></div>
+            <div class="ticket-stat"><b>${DAYS[dt(b.date).getDay()].slice(0,3).toUpperCase()}</b><span>${dateLong(b.date)}</span></div>
+          </div>
+          <div class="ticket-perf" aria-hidden="true"><i></i><i></i></div>
+          <div class="ticket-bot">
+            ${lsTxt ? `LONGEST MARATHON: ${lsTxt.toUpperCase()}${ls.project && ls.project !== 'General' ? ' IN ' + esc(ls.project).toUpperCase() : ''}` : `PEAK SINGLE-DAY VELOCITY OF ${YEAR}`}
+          </div>
+        </div>
+        <div class="spacer"></div>
+        <div class="body a" style="--d:.95s">Your single heaviest day of ${YEAR}—admit one, no sleep.</div>
+      </div>`,
+  });
+}
+
+// 16. The Receipts — Animated Thermal Receipt Roll!
+{
+  const r = D.receipts || {};
+  const items = [
+    { l: '503 / 429 HICCUPS SURVIVED', v: r.overloaded, s: r.overloaded ? 'Still shipped through it.' : 'Zero turbulence.' },
+    { l: 'CONTEXT COMPACTIONS',        v: r.checkpoints, s: 'Conversations too deep for one window.' },
+    { l: 'TIMES YOU SAID PLEASE',      v: r.please,      s: r.please ? 'Manners logged.' : 'Pure efficiency.' },
+    { l: 'GIT COMMITS SHIPPED',        v: T.commits,     s: 'Pushed into history.' },
+    { l: 'SUBAGENTS DEPLOYED',         v: T.subagents,   s: 'Your own agent fleet.' },
+    { l: 'LINES WRITTEN',              v: T.linesWritten, s: 'Code & prose line by line.' },
+    { l: 'TIMES YOU PUSHED BACK',      v: r.pushback,    s: 'Keeping Gemini honest.' },
+  ].filter((x, i) => i < 3 || x.v > 0).slice(0, 6);
+  const barsSvg = Array.from({ length: 42 }, (_, i) => {
+    const w = (i * 7) % 3 === 0 ? 3 : (i % 2 === 0 ? 1.6 : 1);
+    return `<rect x="${(i * 4.7).toFixed(1)}" y="0" width="${w}" height="28" fill="#111319"/>`;
+  }).join('');
+  const sawTop = Array.from({ length: 24 }, (_, i) => `${(i*15).toFixed(0)},12 ${(i*15+7.5).toFixed(1)},0 ${(i*15+15).toFixed(0)},12`).join(' ');
+  const sawBot = Array.from({ length: 24 }, (_, i) => `${(i*15).toFixed(0)},0 ${(i*15+7.5).toFixed(1)},12 ${(i*15+15).toFixed(0)},0`).join(' ');
+  add({
+    id: 'receipts', title: 'The receipts', theme: 'cobalt', dur: 10000, energy: 3,
+    html: () => `
+      <div class="content">
+        <h2 class="h2 a" style="--d:.06s">We kept the receipt.</h2>
+        <div class="receipt-wrap unroll">
+          <svg class="receipt-edge" viewBox="0 0 360 12" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,12 ${sawTop} 360,12" fill="#FAF8F2"/></svg>
+          <div class="receipt-paper">
+            <div class="rec-top">GEMINI WRAPPED &#183; ${YEAR} AUDIT<br>LOCAL MACHINE &#183; NO UPLOADS</div>
+            <div class="rec-rows">
+              ${items.map(it => `
+                <div class="rec-row">
+                  <span class="rl">${esc(it.l)}<span class="rec-sub">${esc(it.s)}</span></span>
+                  <span class="rv" data-count="${it.v || 0}">${fmt(it.v || 0)}</span>
+                </div>`).join('')}
+            </div>
+            <div class="rec-foot"><span>TOTAL PROMPTS</span><span>${fmt(T.prompts)}</span></div>
+            <svg class="barcode" viewBox="0 0 200 28" preserveAspectRatio="none" aria-hidden="true">${barsSvg}</svg>
+          </div>
+          <svg class="receipt-edge" viewBox="0 0 360 12" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,0 ${sawBot} 360,0" fill="#FAF8F2"/></svg>
+        </div>
+      </div>`,
+  });
+}
+
+// 17. API Value & 1,000-Dot Crowd
+if ((D.value?.usd || 0) > 0) {
+  const tp = D.value?.topPct;
+  const lit = tp != null ? Math.max(1, Math.round(tp * 10)) : 0;
+  add({
+    id: 'value', title: 'API value', theme: 'obsidian', dur: 9000, energy: 4, cue: 'drop',
+    html: () => `
+      <div class="content">
+        <h2 class="h2 a" style="--d:.08s">At API rates, your ${YEAR} was worth</h2>
+        <div class="mega snap mt2" style="--d:.24s;color:#FFD736;font-size:${D.value.usd >= 100000 ? 18 : 22}cqw">$<span data-count="${D.value.usd}">${fmt(D.value.usd)}</span></div>
+        <div class="h3 a mt2" style="--d:.6s">~$${fmt(D.value.perActiveDay)}/active day across ${short(T.tokens)} tokens${tp != null ? ` · <span style="color:#6BE4FF">Top ${tp}%</span>` : ''}.</div>
+        ${tp != null ? `<div class="dots a" aria-hidden="true" style="--d:.85s">${Array.from({ length: 1000 }, (_, i) => `<i class="${i < lit ? 'me' : ''}"></i>`).reverse().join('')}</div>` : ''}
+        <div class="spacer"></div>
+        <div class="foot a" style="--d:1.1s;color:#93A8C8">Estimate based on your local token counts times per-model API rates. Not what you paid on a plan.</div>
+      </div>`,
+  });
+}
+
+// 18-19. Personality Tease + Collector's Trading Card
+{
+  const p = D.personality || {};
+  add({
+    id: 'persona-tease', title: 'Your archetype', theme: 'indigo', dur: 3800, energy: 2, cue: 'riser',
+    html: () => `
+      <div class="content" style="justify-content:center">
+        <div class="h2 a" style="--d:.1s;color:#C8D8F0">One last thing.</div>
+        <h2 class="h1 a mt2" style="--d:.95s;font-size:13cqw;color:#FFD736">We minted your Gemini persona.</h2>
+      </div>`,
+  });
+  add({
+    id: 'persona', title: p.name || 'Your persona', theme: 'obsidian', dur: 11000, energy: 4, cue: 'drop',
+    html: () => `
+      <div class="content">
+        <div class="card-frame snap" style="--d:.12s">
+          <div class="card-emblem" style="background:#0F4CFF;color:#FFFFFF">${archetypeEmblem(p.key)}</div>
+          <h2 class="h1" style="font-size:13.2cqw;color:#FFD736">${esc(p.name || 'The Architect')}</h2>
+          <div class="h3 mt1" style="color:#FFFFFF">${esc(p.tagline || '')}</div>
+          <div class="body mt2" style="color:#C8D8F0;font-size:3.7cqw">${esc(p.desc || '')}</div>
+          <div class="code-row">
+            ${(p.legend || []).map(l => `<div class="code-pill"><b>${esc(l.letter)}</b><small>${esc(l.word)}</small></div>`).join('')}
+          </div>
+          <div class="traits">
+            ${(p.traits || []).slice(0, 4).map(t => `<div class="tr-row"><span>${esc(t.label)}</span><span class="tr-bar"><i style="width:${Math.round(Math.max(.06, Math.min(1, t.value || 0)) * 100)}%"></i></span><span>${Math.round(Math.min(1, t.value || 0) * 100)}%</span></div>`).join('')}
+          </div>
+          ${p.runnerUp ? `<div class="foot" style="color:#93A8C8">RUNNER-UP: ${esc(p.runnerUp).toUpperCase()}</div>` : ''}
+        </div>
+      </div>`,
+  });
+}
+
+// 20. Share Card (1080x1920 PNG with 4 themes + privacy toggles)
+add({
+  id: 'summary', title: 'Share card', theme: 'obsidian', dur: 0, energy: 1,
+  html: () => `
+    <div class="content">
+      <img class="card-preview snap" style="--d:.12s" id="cardImg" alt="Your ${YEAR} Gemini Wrapped 1080x1920 share card">
+      <div class="swatches" id="swatches" role="group" aria-label="Share card theme"></div>
+      <div class="priv-pills">
+        <button class="priv-btn on" id="togName" type="button">Name: On</button>
+        <button class="priv-btn" id="togProj" type="button">Top Project: Off</button>
+      </div>
+      <div class="actions">
+        <button class="act-btn" id="saveBtn" type="button">Save PNG</button>
+        <button class="act-btn ghost" id="shareBtn" type="button">Share</button>
+        <button class="act-btn ghost" id="replayBtn" type="button">Replay</button>
+      </div>
+      <div class="foot" style="text-align:center;color:#8EA2C2">Unofficial open-source project &#183; Not affiliated with Google or Spotify.</div>
+    </div>`,
+  enter(el) { ShareCard.mount(el); },
+});
+
+/* ============================== 1080x1920 Share Card Canvas ============================== */
+const ShareCard = (() => {
+  const PALETTES = [
+    { name: 'Gemini Blue',    bg: '#1A73E8', fg: '#FFFFFF', panel: '#090B11', pfg: '#FFFFFF', ac: '#FBBC05', sub: '#E1EEFF' },
+    { name: 'Obsidian Spark', bg: '#090B11', fg: '#F8F9FA', panel: '#141926', pfg: '#FFFFFF', ac: '#7CC4FA', sub: '#9DB4D4' },
+    { name: 'Google Yellow',  bg: '#FBBC05', fg: '#0B0D12', panel: '#0B0D12', pfg: '#FBBC05', ac: '#1A73E8', sub: '#2E3342' },
+    { name: 'Google Chalk',   bg: '#F8F9FA', fg: '#0C0E14', panel: '#1A73E8', pfg: '#FFFFFF', ac: '#1A73E8', sub: '#455066' },
+  ];
+  let idx = 0, blob = null, showName = true, showProj = false;
+
+  function rrect(x, X, Y, w, h, r) {
+    x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r);
+    x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r);
+    x.arcTo(X, Y, X + w, Y, r); x.closePath();
+  }
+
+  async function draw() {
+    const th = PALETTES[idx];
+    const c = document.createElement('canvas'); c.width = 1080; c.height = 1920;
+    const x = c.getContext('2d');
+    try { await document.fonts.load('800 96px "Anybody"'); await document.fonts.load('700 28px "Martian Mono"'); } catch {}
+
+    const F = (w, s) => `${w} ${s}px "Anybody", Arial, sans-serif`;
+    const M = (w, s) => `${w} ${s}px "Martian Mono", monospace`;
+    const fit = (txt, maxW, hi, lo) => { let s = hi; x.font = F(800, s); while (s > lo && x.measureText(txt).width > maxW) { s -= 2; x.font = F(800, s); } return s; };
+    const ell = (txt, maxW) => { let s = String(txt || ''); if (x.measureText(s).width <= maxW) return s; while (s.length > 1 && x.measureText(s + '...').width > maxW) s = s.slice(0, -1); return s + '...'; };
+
+    x.fillStyle = th.bg; x.fillRect(0, 0, 1080, 1920);
+
+    // Top 4-color Google optical bar
+    const gCols = ['#4285F4', '#EA4335', '#FBBC05', '#34A853'];
+    gCols.forEach((gc, gi) => { x.fillStyle = gc; x.fillRect(gi * 270, 0, 270, 14); });
+
+    // Gemini 4-point sparkle + Google spectral rays at top-right
+    x.save();
+    const px = 900, py = 220, pr = 105;
+    [['#4285F4', -54], ['#34A853', -18], ['#FBBC05', 18], ['#EA4335', 54]].forEach(([col, dy]) => {
+      x.fillStyle = col; x.globalAlpha = .82;
+      x.beginPath(); x.moveTo(px + 28, py); x.lineTo(1080, py + dy - 16); x.lineTo(1080, py + dy + 16); x.closePath(); x.fill();
+    });
+    x.globalAlpha = 1;
+    const sg = x.createLinearGradient(px - pr, py - pr, px + pr, py + pr);
+    sg.addColorStop(0, '#4285F4'); sg.addColorStop(.38, '#34A853'); sg.addColorStop(.7, '#FBBC05'); sg.addColorStop(1, '#EA4335');
+    x.fillStyle = sg;
+    x.beginPath();
+    x.moveTo(px, py - pr);
+    x.quadraticCurveTo(px + pr * .15, py - pr * .15, px + pr, py);
+    x.quadraticCurveTo(px + pr * .15, py + pr * .15, px, py + pr);
+    x.quadraticCurveTo(px - pr * .15, py + pr * .15, px - pr, py);
+    x.quadraticCurveTo(px - pr * .15, py - pr * .15, px, py - pr);
+    x.closePath();
+    x.fill();
+    x.strokeStyle = th.fg; x.lineWidth = 4; x.stroke();
+    x.restore();
+
+    // Header
+    x.fillStyle = th.sub; x.font = M(700, 26); x.fillText(`GEMINI WRAPPED · ${YEAR}`, 76, 118);
+    x.fillStyle = th.fg; x.font = F(900, 92);
+    const title = (showName && firstName) ? `${firstName}'s year` : 'My year';
+    x.fillText(ell(title, 690), 76, 226);
+    x.fillText('with Gemini', 76, 318);
+
+    // Archetype slab
+    const p = D.personality || {};
+    x.fillStyle = th.panel; rrect(x, 72, 386, 936, 316, 36); x.fill();
+    x.fillStyle = th.pfg; x.globalAlpha = .72; x.font = M(700, 24); x.fillText('GEMINI PERSONA', 120, 452); x.globalAlpha = 1;
+    const pName = p.name || 'The Architect';
+    const ps = fit(pName, 840, 110, 56); x.fillStyle = th.pfg; x.font = F(900, ps); x.fillText(pName, 120, 466 + ps);
+    const codeTxt = (p.legend || []).map(l => `${l.letter} ${l.word}`).join('  ·  ');
+    x.fillStyle = th.ac === th.panel ? th.pfg : th.ac;
+    x.font = M(700, 28); x.fillText(ell(codeTxt, 840), 120, 656);
+
+    // 2x2 Big Stats
+    const stats = [
+      [fmt(timeN), `${timeU.toUpperCase()} WITH GEMINI`],
+      [fmt(T.prompts), 'PROMPTS SENT'],
+      [short(T.tokens), 'TOKENS PROCESSED'],
+      T.thinkingWords > 1000 ? [`${thinkRatio}x`, 'THINKING DEPTH'] : [fmt(T.activeDays), 'DAYS ACTIVE'],
+    ];
+    stats.forEach(([v, l], i) => {
+      const sx = 72 + (i % 2) * 484, sy = 754 + Math.floor(i / 2) * 224;
+      x.fillStyle = th.fg; x.globalAlpha = .1; rrect(x, sx, sy, 452, 194, 28); x.fill(); x.globalAlpha = 1;
+      const vs = fit(v, 390, 92, 48);
+      x.fillStyle = th.fg; x.font = F(900, vs); x.fillText(v, sx + 32, sy + 106);
+      x.fillStyle = th.sub; x.font = M(700, 22); x.fillText(l, sx + 32, sy + 158);
+    });
+
+    // Two ranked columns
+    const col = (head, items, cx) => {
+      x.fillStyle = th.sub; x.font = M(700, 23); x.fillText(head, cx, 1272);
+      items.slice(0, 3).forEach((it, i) => {
+        x.fillStyle = th.fg; x.font = M(700, 32); x.fillText(`0${i + 1}`, cx, 1344 + i * 74);
+        x.font = F(800, 40); x.fillText(ell(it, 360), cx + 64, 1344 + i * 74);
+      });
+    };
+    col('TOP MODELS', (D.models || []).length ? D.models.map(m => m.name) : ['Gemini'], 76);
+    const col2Head = showProj && (D.projects || []).length ? 'TOP WORKSPACES'
+      : (D.skills || []).length ? 'TOP SKILLS'
+      : (D.tools || []).length ? 'TOP TOOLS' : 'TOP GENRES';
+    const col2Items = showProj && (D.projects || []).length ? D.projects.map(z => z.name)
+      : (D.skills || []).length ? D.skills.map(s => s.name)
+      : (D.tools || []).length ? D.tools.map(t => t.name)
+      : (D.useCases || []).map(u => u.name);
+    col(col2Head, col2Items, 560);
+
+    // Bottom highlight line
+    const g = (D.useCases || []).find(u => u.name !== 'Everything else');
+    x.fillStyle = th.sub; x.font = M(700, 23); x.fillText('TOP GENRE', 76, 1636);
+    x.fillStyle = th.fg; x.font = F(800, 50); x.fillText(ell(g ? g.name : 'Building apps & sites', 920), 76, 1702);
+
+    // Footer
+    x.fillStyle = th.fg; x.globalAlpha = .22; x.fillRect(76, 1762, 928, 3); x.globalAlpha = 1;
+    x.fillStyle = th.fg; x.font = M(700, 24); x.fillText('GEMINI WRAPPED', 76, 1834);
+    x.textAlign = 'right'; x.fillStyle = th.sub; x.fillText('/gemini-wrapped', 1004, 1834); x.textAlign = 'left';
+    return c;
+  }
+
+  async function render(el) {
+    const c = await draw();
+    blob = await new Promise(r => c.toBlob(r, 'image/png'));
+    const img = el.querySelector('#cardImg');
+    if (img.src) URL.revokeObjectURL(img.src);
+    img.src = URL.createObjectURL(blob);
+  }
+
+  let mounted = false;
+  return {
+    mount(el) {
+      if (mounted) { render(el); return; }
+      mounted = true;
+      const sw = el.querySelector('#swatches');
+      sw.innerHTML = PALETTES.map((t, i) => `<button type="button" class="swatch ${i === idx ? 'on' : ''}" style="background:${t.bg}" data-i="${i}" aria-label="${t.name} theme"></button>`).join('');
+      sw.querySelectorAll('button').forEach(b => b.onclick = e => {
+        e.stopPropagation(); idx = +b.dataset.i;
+        sw.querySelectorAll('button').forEach(z => z.classList.toggle('on', z === b));
+        Soundtrack.tap(); render(el);
+      });
+      const tn = el.querySelector('#togName'), tp = el.querySelector('#togProj');
+      tn.onclick = e => { e.stopPropagation(); showName = !showName; tn.classList.toggle('on', showName); tn.textContent = `Name: ${showName ? 'On' : 'Off'}`; Soundtrack.tap(); render(el); };
+      tp.onclick = e => { e.stopPropagation(); showProj = !showProj; tp.classList.toggle('on', showProj); tp.textContent = `Top Project: ${showProj ? 'On' : 'Off'}`; Soundtrack.tap(); render(el); };
+      el.querySelector('#saveBtn').onclick = e => {
+        e.stopPropagation(); if (!blob) return;
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+        a.download = `gemini-wrapped-${YEAR}.png`; a.click();
+      };
+      el.querySelector('#shareBtn').onclick = async e => {
+        e.stopPropagation(); if (!blob) return;
+        const file = new File([blob], `gemini-wrapped-${YEAR}.png`, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try { await navigator.share({ files: [file], title: `My ${YEAR} Gemini Wrapped`, text: `My ${YEAR} Gemini Wrapped — /gemini-wrapped` }); return; } catch {}
+        }
+        el.querySelector('#saveBtn').click();
+      };
+      el.querySelector('#replayBtn').onclick = e => { e.stopPropagation(); Player.go(1); };
+      render(el);
+    },
+  };
+})();
+
+/* ============================== Story Player ============================== */
+const Player = (() => {
+  const stage = $('#stage'), host = $('#slides'), barsEl = $('#bars'), live = $('#liveAnnounce');
+  let idx = 0, t0 = 0, elapsed = 0, paused = false, held = false, holdTimer = 0, started = false, waitUntil = 0;
+
+  host.innerHTML = S.map((s, i) => `<section class="slide" data-i="${i}" aria-label="${esc(s.title)}" style="background:${THEMES[s.theme].bg};color:${THEMES[s.theme].fg}">${s.html()}</section>`).join('');
+  barsEl.innerHTML = S.map(() => '<div class="bar"><i></i></div>').join('');
+  const slides = [...host.children], fills = [...barsEl.querySelectorAll('i')];
+
+  function countUp(el) {
+    el.querySelectorAll('[data-count]').forEach(n => {
+      const to = +n.dataset.count || 0;
+      if (REDUCED) { n.textContent = fmt(to); return; }
+      const dur = 1200, st = performance.now() + 200; n.textContent = '0';
+      const step = now => {
+        const k = Math.min(1, Math.max(0, (now - st) / dur));
+        const e = 1 - Math.pow(1 - k, 4);
+        n.textContent = fmt(to * e);
+        if (k < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
+  }
+  function fillBars(el) {
+    el.querySelectorAll('[data-w]').forEach(f => {
+      if (REDUCED) { f.style.width = f.dataset.w + '%'; return; }
+      f.style.width = '0';
+      setTimeout(() => { f.style.width = f.dataset.w + '%'; }, 420);
+    });
+  }
+
+  function updateSoundUI() {
+    const on = Soundtrack.on;
+    $('#eqBars').classList.toggle('off', !on);
+    $('#sndLbl').textContent = on ? 'On' : 'Off';
+    $('#btnSound').setAttribute('aria-label', on ? 'Mute sound' : 'Unmute sound');
+  }
+
+  function show(i) {
+    idx = Math.max(0, Math.min(S.length - 1, i));
+    const s = S[idx], el = slides[idx], pal = THEMES[s.theme];
+    slides.forEach((x, j) => {
+      if (j !== idx) { x.classList.remove('active'); x.setAttribute('aria-hidden', 'true'); }
+    });
+    el.classList.remove('active'); void el.offsetWidth; el.classList.add('active'); el.removeAttribute('aria-hidden');
+    stage.style.color = pal.fg;
+    $('#chrome').style.color = pal.fg;
+    barsEl.style.color = pal.fg;
+    $('#backdrop').style.background = `radial-gradient(circle at 28% 32%, ${pal.bg}, transparent 60%), radial-gradient(circle at 72% 72%, ${pal.ac}, transparent 58%)`;
+    fills.forEach((f, j) => { f.style.width = j < idx ? '100%' : '0%'; });
+    elapsed = 0; t0 = performance.now(); waitUntil = 0;
+    if (s.enter) s.enter(el);
+    countUp(el); fillBars(el);
+    if (started) {
+      Soundtrack.setEnergy(s.energy);
+      if (s.cue === 'riser') Soundtrack.riser(s.dur / 1000 - .2);
+      if (s.cue === 'drop') Soundtrack.drop();
+    }
+    $('#chrome').style.visibility = barsEl.style.visibility = idx === 0 ? 'hidden' : 'visible';
+    if (live) live.textContent = `${s.title} (${idx + 1} of ${S.length})`;
+  }
+
+  function loop(now) {
+    requestAnimationFrame(loop);
+    // Live equalizer bars
+    const eq = $('#eqBars');
+    if (eq && Soundtrack.on) {
+      const lv = Soundtrack.levels();
+      [...eq.children].forEach((b, k) => { b.style.height = Math.max(20, Math.min(100, lv[k] * 125)) + '%'; });
+    }
+    const s = S[idx];
+    if (paused || held || !started) { t0 = now - elapsed; return; }
+    if (s.quiz) { if (waitUntil && now >= waitUntil) next(); return; }
+    if (!s.dur) return;
+    elapsed = now - t0;
+    fills[idx].style.width = Math.min(100, (elapsed / s.dur) * 100) + '%';
+    if (elapsed >= s.dur) next();
+  }
+
+  function begin() {
+    if (started) return;
+    started = true;
+    if (!MUTED_START) { Soundtrack.start(); Soundtrack.sparkle(); }
+    updateSoundUI();
+    show(1);
+  }
+  function next() { if (idx < S.length - 1) show(idx + 1); }
+  function prev() { show(idx - 1 < 1 && started ? 1 : idx - 1); }
+  function setPaused(p) {
+    paused = p; stage.classList.toggle('paused', p);
+    $('#btnPause').setAttribute('aria-label', p ? 'Play' : 'Pause');
+    $('#icoPause').innerHTML = p ? '<path d="M7 4v16l13-8z"/>' : '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>';
+    p ? Soundtrack.suspend() : Soundtrack.resume();
+  }
+
+  // Tap left 30% = back, right 70% = next, hold = pause
+  let downAt = null;
+  const release = () => { if (held) { held = false; stage.classList.toggle('paused', paused); if (!paused) Soundtrack.resume(); return true; } return false; };
+  stage.addEventListener('pointerdown', e => {
+    if (e.target.closest('button') || !started) { downAt = null; return; }
+    downAt = { x: e.clientX }; held = false; clearTimeout(holdTimer);
+    holdTimer = setTimeout(() => { held = true; stage.classList.add('paused'); Soundtrack.suspend(); }, 240);
+  });
+  stage.addEventListener('pointerup', e => {
+    clearTimeout(holdTimer);
+    if (!downAt) return; const d = downAt; downAt = null;
+    if (release()) return;
+    Soundtrack.wake();
+    const r = stage.getBoundingClientRect();
+    const back = (d.x - r.left) < r.width * .3;
+    Soundtrack.tap();
+    back ? prev() : next();
+  });
+  stage.addEventListener('pointerleave', () => { clearTimeout(holdTimer); downAt = null; release(); });
+
+  $('#navPrev').onclick = () => { Soundtrack.wake(); started && prev(); };
+  $('#navNext').onclick = () => { Soundtrack.wake(); started ? next() : begin(); };
+  $('#btnPause').onclick = e => { e.stopPropagation(); setPaused(!paused); };
+  $('#btnSound').onclick = e => { e.stopPropagation(); Soundtrack.toggle(); updateSoundUI(); };
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || (e.key === ' ' && !e.target.closest('button')) || (e.key === 'Enter' && !e.target.closest('button'))) {
+      e.preventDefault(); Soundtrack.wake(); started ? next() : begin();
+    }
+    if (e.key === 'ArrowLeft') { Soundtrack.wake(); started && prev(); }
+    if (e.key === 'p' || e.key === 'P') setPaused(!paused);
+    if (e.key === 'm' || e.key === 'M') { Soundtrack.toggle(); updateSoundUI(); }
+  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) Soundtrack.suspend(); else if (!paused) Soundtrack.resume(); });
+
+  show(0);
+  $('#startBtn').onclick = e => { e.stopPropagation(); begin(); };
+  requestAnimationFrame(loop);
+
+  return {
+    go: i => { if (!started) begin(); show(i); },
+    resumeAfter: ms => { waitUntil = performance.now() + ms; },
+  };
+})();
+</script>
+</body>
+</html>
