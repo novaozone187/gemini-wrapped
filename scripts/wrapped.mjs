@@ -156,10 +156,14 @@ function mergeAgg(acc, p) {
     }
     else if (k === 'maxAutoProject') { continue; }
     else if (typeof v === 'number') acc[k] = (acc[k] || 0) + v;
-    else if (Array.isArray(v) && k === 'sessions') acc[k] = (acc[k] || []).concat(v);
+    else if (Array.isArray(v) && (k === 'sessions' || k === 'promptTimes')) acc[k] = (acc[k] || []).concat(v);
     else if (Array.isArray(v)) acc[k] = (acc[k] || new Array(v.length).fill(0)).map((x, i) => x + v[i]);
     else if (k === 'firstPrompt') { if (v && (!acc[k] || v.ts < acc[k].ts)) acc[k] = v; }
     else if (k === 'longestPrompt') { if (v && (!acc[k] || v.words > acc[k].words)) acc[k] = v; }
+    else if (k === 'shortestPrompt') {
+      if (v && (!acc[k] || v.words < acc[k].words || (v.words === acc[k].words && v.text.length < acc[k].text.length))) acc[k] = v;
+    }
+    else if (k === 'latePrompt') { if (v && (!acc[k] || v.score > acc[k].score)) acc[k] = v; }
     else if (v && typeof v === 'object') {
       acc[k] ||= {};
       for (const [kk, vv] of Object.entries(v)) {
@@ -481,6 +485,33 @@ const heat = {};
 for (const k of activeDayKeys) heat[k] = A.days[k].prompts || Math.max(1, Math.round((A.days[k].msgs || 0) / 4));
 const peakHour = A.hours.indexOf(Math.max(...A.hours));
 const fmtHour = h => `${h % 12 || 12} ${h < 12 ? 'AM' : 'PM'}`;
+const fmtTime = (h, m) => `${h % 12 || 12}:${pad(m)} ${h < 12 ? 'AM' : 'PM'}`;
+
+// Rapid-Fire Peak: max prompts fired in any 10-minute sliding window
+const rapidFire = (() => {
+  const ts = (A.promptTimes || []).slice().sort((a, b) => a - b);
+  if (ts.length < 3) return null;
+  let bestCount = 0, bestStart = 0;
+  let l = 0;
+  for (let r = 0; r < ts.length; r++) {
+    while (ts[r] - ts[l] > 10 * 60 * 1000) l++;
+    const cnt = r - l + 1;
+    if (cnt > bestCount) { bestCount = cnt; bestStart = ts[l]; }
+  }
+  const d = new Date(bestStart);
+  return { count: bestCount, date: dayKey(d), timeLabel: fmtTime(d.getHours(), d.getMinutes()) };
+})();
+
+const cmdTotal = (A.cmdOk || 0) + (A.cmdFail || 0);
+const terminalStats = cmdTotal >= 5 ? {
+  ok: A.cmdOk || 0,
+  fail: A.cmdFail || 0,
+  total: cmdTotal,
+  winRate: Math.round(((A.cmdOk || 0) / cmdTotal) * 1000) / 10,
+} : null;
+
+const nemesisFiles = top(A.fileEdits, 5).filter(f => f.count >= 3);
+const techStack = top(A.stack, 8).filter(t => t.count >= 3);
 const clockLabel = peakHour >= 21 || peakHour < 4 ? 'Night Owl'
   : peakHour < 10 ? 'Early Bird'
   : peakHour < 13 ? 'Morning Builder'
@@ -583,6 +614,21 @@ const data = {
   useCases: useCases.slice(0, 8),
   topWords: top(A.words, 12).filter(w => w.count >= 3),
   topPhrases: top(A.bigrams, 6).filter(p => p.count >= 3),
+  nemesisFiles,
+  techStack,
+  terminalStats,
+  rapidFire,
+  duality: (A.shortestPrompt && A.longestPrompt && A.longestPrompt.words > A.shortestPrompt.words) ? {
+    shortest: { words: A.shortestPrompt.words, text: (A.shortestPrompt.text || '').trim(), date: dayKey(new Date(A.shortestPrompt.ts)) },
+    longest: { words: A.longestPrompt.words, text: (A.longestPrompt.text || '').trim(), date: dayKey(new Date(A.longestPrompt.ts)) },
+  } : null,
+  latePrompt: A.latePrompt ? {
+    date: dayKey(new Date(A.latePrompt.ts)),
+    timeLabel: fmtTime(A.latePrompt.hour, A.latePrompt.minute),
+    text: A.latePrompt.text,
+    project: A.latePrompt.project,
+    afterMidnight: A.latePrompt.hour < 5,
+  } : null,
   clock: { hours: A.hours, peakHour, peakLabel: fmtHour(peakHour), label: clockLabel },
   weekdays: A.weekdays,
   heat,

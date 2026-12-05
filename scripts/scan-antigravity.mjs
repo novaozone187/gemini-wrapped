@@ -4,7 +4,7 @@ import { parentPort, workerData } from 'node:worker_threads';
 import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { GAP_CAP_MS, categorize, dayKey, inc, wordCount, newAgg, scorePrompt, scoreReply, extLanguage } from './common.mjs';
+import { GAP_CAP_MS, categorize, dayKey, inc, wordCount, newAgg, scorePrompt, scoreReply, extLanguage, scoreTech } from './common.mjs';
 
 const { tasks, year } = workerData;
 
@@ -278,16 +278,35 @@ function processTask(task) {
       day(dk).prompts++;
       A.hours[d.getHours()]++;
       A.weekdays[d.getDay()]++;
+      A.promptTimes.push(ts);
       inc(A.entrypoints, S.entry);
       const words = scorePrompt(A, prompt);
+      scoreTech(A.stack, prompt, 1);
 
       if (S.textPrompts < 3) { S.text += ' ' + prompt.slice(0, 1500); S.textPrompts++; }
       const snippet = prompt.replace(/\s+/g, ' ').slice(0, 160);
       const provisionalProj = extractProject(summary?.workspace_uris, pathHints);
+      const projLabel = provisionalProj !== 'General' ? provisionalProj : null;
       if (!A.firstPrompt || ts < A.firstPrompt.ts) {
-        A.firstPrompt = { ts, text: snippet, project: provisionalProj !== 'General' ? provisionalProj : null };
+        A.firstPrompt = { ts, text: snippet, project: projLabel };
       }
-      if (!A.longestPrompt || words > A.longestPrompt.words) A.longestPrompt = { ts, words };
+      if (!A.longestPrompt || words > A.longestPrompt.words) {
+        A.longestPrompt = { ts, words, text: snippet, project: projLabel };
+      }
+      // Shortest real human prompt (exclude pure slash commands & single punctuation)
+      if (words >= 1 && prompt.length >= 2 && !prompt.startsWith('/') && /[a-zA-Z0-9]/.test(prompt)) {
+        if (!A.shortestPrompt || words < A.shortestPrompt.words || (words === A.shortestPrompt.words && prompt.length < A.shortestPrompt.text.length)) {
+          A.shortestPrompt = { ts, words, text: snippet.slice(0, 60), project: projLabel };
+        }
+      }
+      // Latest late-night prompt (00:00–04:59 beats 22:00–23:59)
+      const hh = d.getHours(), mm = d.getMinutes();
+      if (hh < 5 || hh >= 22) {
+        const lateScore = (hh < 5 ? 2400 : 0) + hh * 60 + mm;
+        if (!A.latePrompt || lateScore > A.latePrompt.score) {
+          A.latePrompt = { ts, score: lateScore, hour: hh, minute: mm, text: snippet.slice(0, 120), project: projLabel };
+        }
+      }
       return;
     }
 
@@ -370,6 +389,7 @@ function processTask(task) {
         if (rawName === 'run_command' && typeof args.CommandLine === 'string') {
           if (/\bgit\b[^\n]*\bcommit\b/.test(args.CommandLine)) A.gitCommits++;
           if (/\bgit\b[^\n]*\bpush\b/.test(args.CommandLine)) A.gitPushes++;
+          scoreTech(A.stack, args.CommandLine, 2);
         }
 
         const fp = args.Path || args.AbsolutePath || args.TargetFile;
@@ -380,24 +400,52 @@ function processTask(task) {
           if (isRead || isWrite) {
             const lang = extLanguage(fp);
             if (lang) inc(A.langs, lang, isRead ? 1 : 3);
-            if (isWrite && fileSet.size < 200000) fileSet.add(fp);
+            if (isWrite) {
+              if (fileSet.size < 200000) fileSet.add(fp);
+              scoreTech(A.stack, fp, 1);
+              // Track Nemesis File (skip internal .gemini/brain & teamwork handoff scratch files)
+              if (!/[\\/]\.gemini[\\/]antigravity[\\/]brain[\\/]/i.test(fp) && !/[\\/]\.agents[\\/]teamwork[\\/]/i.test(fp)) {
+                const base = path.basename(fp);
+                const parent = path.basename(path.dirname(fp));
+                const generic = /^(index|main|app|page|layout|styles?|readme|package|config)\.[a-z0-9]+$/i.test(base);
+                const label = (generic && parent && parent !== 'src') ? `${parent}/${base}` : base;
+                if (label && label.length <= 48) inc(A.fileEdits, label);
+              }
+            }
           }
         }
 
-        if (rawName === 'write_file' && typeof args.Content === 'string') A.linesWritten += args.Content.split('\n').length;
-        else if (rawName === 'write_to_file' && typeof args.CodeContent === 'string') A.linesWritten += args.CodeContent.split('\n').length;
-        else if (rawName === 'edit_file') {
-          if (typeof args.Replacement === 'string') A.linesWritten += args.Replacement.split('\n').length;
+        if (rawName === 'write_file' && typeof args.Content === 'string') {
+          A.linesWritten += args.Content.split('\n').length;
+          scoreTech(A.stack, args.Content.slice(0, 1200), 1);
+        } else if (rawName === 'write_to_file' && typeof args.CodeContent === 'string') {
+          A.linesWritten += args.CodeContent.split('\n').length;
+          scoreTech(A.stack, args.CodeContent.slice(0, 1200), 1);
+        } else if (rawName === 'edit_file') {
+          if (typeof args.Replacement === 'string') {
+            A.linesWritten += args.Replacement.split('\n').length;
+            scoreTech(A.stack, args.Replacement.slice(0, 600), 1);
+          }
           if (Array.isArray(args.Edits)) {
             for (const ed of args.Edits) if (typeof ed?.Replacement === 'string') A.linesWritten += ed.Replacement.split('\n').length;
           }
         } else if (rawName === 'replace_file_content' && typeof args.ReplacementContent === 'string') {
           A.linesWritten += args.ReplacementContent.split('\n').length;
+          scoreTech(A.stack, args.ReplacementContent.slice(0, 600), 1);
         } else if (rawName === 'multi_replace_file_content' && Array.isArray(args.ReplacementChunks)) {
           for (const ch of args.ReplacementChunks) if (typeof ch?.ReplacementContent === 'string') A.linesWritten += ch.ReplacementContent.split('\n').length;
         }
       }
       return;
+    }
+
+    // Track terminal command exit codes (Red-to-Green win rate)
+    if ((tp === 'GENERIC' || tp === 'RUN_COMMAND') && typeof o.content === 'string') {
+      const m = o.content.match(/(?:Command exited with code|Exit code:)\s*(-?\d+)/);
+      if (m) {
+        if (Number(m[1]) === 0) A.cmdOk++;
+        else A.cmdFail++;
+      }
     }
 
     // Touch timestamps for tool step entries too so activeMs reflects tool execution duration

@@ -62,6 +62,8 @@ export function newAgg() {
     modelMonths: {},          // YYYY-MM -> { model -> msgs }
     tools: {}, skills: {}, slash: {}, mcp: {}, agentTypes: {}, langs: {},
     words: {}, bigrams: {},   // signature vocabulary & 2-word phrases
+    fileEdits: {}, stack: {}, // nemesis file & tech stack DNA
+    promptTimes: [],          // timestamps for rapid-fire 10-min burst detection
     hours: new Array(24).fill(0), weekdays: new Array(7).fill(0),
     days: {},                 // YYYY-MM-DD -> { prompts, msgs, minutes, tokens, sessions }
     sessions: [],
@@ -73,10 +75,11 @@ export function newAgg() {
     maxAutoRun: 0, maxAutoProject: null,
     multimodalPrompts: 0, mediaUploads: 0, modelSwitches: 0,
     browserActions: 0, artifactsCreated: 0, plansCreated: 0, voiceChats: 0,
+    cmdOk: 0, cmdFail: 0,
     gitCommits: 0, gitPushes: 0, webSearches: 0, webFetches: 0, subagentsSpawned: 0, todoUpdates: 0,
     linesWritten: 0, filesTouched: 0,
     entrypoints: {}, versions: {},
-    firstPrompt: null, longestPrompt: null,
+    firstPrompt: null, longestPrompt: null, shortestPrompt: null, latePrompt: null,
   };
 }
 
@@ -152,6 +155,37 @@ export function scoreReply(A, text) {
   if (/good catch|spot on/i.test(text)) A.goodCatch++;
   if (/absolutely right/i.test(text)) A.absolutelyRight++;
   if (/great question/i.test(text)) A.greatQuestion++;
+}
+
+export const TECH_PATTERNS = [
+  ['React', /\b(?:react|react-dom|create-react-app)\b|\.(?:tsx|jsx)\b/i],
+  ['Next.js', /\b(?:next\.js|nextjs|next\.config|next\s+(?:build|dev|start))\b/i],
+  ['Tailwind CSS', /\b(?:tailwind|tailwindcss|tailwind\.config)\b/i],
+  ['Vite', /\b(?:vite|vitejs|vite\.config)\b/i],
+  ['Three.js', /\b(?:three\.js|threejs|r3f)\b|@react-three|THREE\.[A-Z]|from\s+['"]three['"]/i],
+  ['Electron', /\b(?:electron|electron-builder|electron-vite)\b/i],
+  ['Node.js', /\b(?:node|npm|pnpm|yarn|npx)\s+|node:[a-z]+/i],
+  ['Python', /\b(?:python3?|pytest|pyproject\.toml)\b|\b(?:pip|uv)\s+/i],
+  ['SQLite', /\b(?:sqlite3?|better-sqlite3)\b|node:sqlite/i],
+  ['PostgreSQL', /\b(?:postgres|postgresql|psql|prisma|drizzle|supabase|neon)\b/i],
+  ['Docker', /\b(?:docker|dockerfile|docker-compose)\b/i],
+  ['Vercel', /\b(?:vercel|vercel\.json)\b/i],
+  ['Framer / GSAP', /\b(?:framer-motion|gsap)\b|motion\/react/i],
+  ['Playwright / Vitest', /\b(?:playwright|vitest|jest)\b/i],
+  ['Rust', /\b(?:rustc|Cargo\.toml)\b|\bcargo\s+/i],
+  ['Go', /\b(?:go\s+(?:build|run|test)|go\.mod)\b/i],
+  ['FastAPI / Flask', /\b(?:fastapi|uvicorn|flask)\b/i],
+  ['Svelte / Vue', /\b(?:svelte|sveltekit|vuejs|nuxt)\b/i],
+  ['WebGL / Shaders', /\b(?:webgl|glsl|shader|ShaderMaterial)\b/i],
+  ['Java / Gradle', /\b(?:gradle|gradlew|maven)\b|\bmvn\s+|\.java\b/i],
+  ['Firebase', /\b(?:firebase|firestore)\b/i],
+];
+
+export function scoreTech(stackObj, text, weight = 1) {
+  if (!text) return;
+  for (const [name, re] of TECH_PATTERNS) {
+    if (re.test(text)) inc(stackObj, name, weight);
+  }
 }
 
 export function extLanguage(fp) {

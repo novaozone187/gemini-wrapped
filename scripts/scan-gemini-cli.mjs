@@ -2,7 +2,7 @@
 // Read-only, nothing leaves the computer.
 import fs from 'node:fs';
 import path from 'node:path';
-import { GAP_CAP_MS, categorize, dayKey, inc, newAgg, scorePrompt, scoreReply, extLanguage } from './common.mjs';
+import { GAP_CAP_MS, categorize, dayKey, inc, newAgg, scorePrompt, scoreReply, scoreTech, extLanguage } from './common.mjs';
 
 export function findGeminiCliFiles(geminiDir) {
   const tmpDir = path.join(geminiDir, 'tmp');
@@ -82,11 +82,22 @@ export function scanGeminiCliFiles(files, year) {
         A.hours[d.getHours()]++; A.weekdays[d.getDay()]++;
         inc(A.entrypoints, 'gemini-cli');
         const words = scorePrompt(A, text);
+        A.promptTimes.push(ts);
+        scoreTech(A.stack, text.slice(0, 1500), 1);
+        const flat = text.replace(/\s+/g, ' ').trim();
         if (S.textPrompts < 3) { S.text += ' ' + text.slice(0, 1500); S.textPrompts++; }
         if (!A.firstPrompt || ts < A.firstPrompt.ts) {
-          A.firstPrompt = { ts, text: text.replace(/\s+/g, ' ').slice(0, 160), project: 'Gemini CLI' };
+          A.firstPrompt = { ts, text: flat.slice(0, 160), project: 'Gemini CLI' };
         }
-        if (!A.longestPrompt || words > A.longestPrompt.words) A.longestPrompt = { ts, words };
+        if (!A.longestPrompt || words > A.longestPrompt.words) A.longestPrompt = { ts, words, text: flat.slice(0, 160) };
+        if (words >= 1 && flat.length >= 2 && flat.length <= 40 && !flat.startsWith('/') && (!A.shortestPrompt || words < A.shortestPrompt.words || (words === A.shortestPrompt.words && flat.length < A.shortestPrompt.text.length))) {
+          A.shortestPrompt = { ts, words, text: flat };
+        }
+        const hr = d.getHours(), mn = d.getMinutes();
+        const nightRank = hr < 5 ? (hr + 24) * 60 + mn : hr >= 22 ? hr * 60 + mn : -1;
+        if (nightRank >= 0 && flat.length >= 4 && !flat.startsWith('/') && (!A.latePrompt || nightRank > A.latePrompt.rank)) {
+          A.latePrompt = { ts, rank: nightRank, hour: hr, minute: mn, text: flat.slice(0, 150), project: 'Gemini CLI' };
+        }
       } else if (sender === 'gemini' || sender === 'model' || sender === 'assistant') {
         S.msgs++; A.assistantTurns++; day(dk).msgs++;
         if (text) scoreReply(A, text);

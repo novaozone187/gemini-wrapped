@@ -17,6 +17,11 @@ Everything runs **100% locally** on your machine. Zero uploads, zero API keys, z
   - **Multimodal Studio ("Beyond Text")**: Counts images & media uploaded into chats, live browser automation runs, visual artifacts & architecture plans built, and Gemini voice chats.
   - **Most Said Words & Catchphrases**: Weighted kinetic word wall of your signature vocabulary (stop-word & code-noise filtered) plus your top repeated 2-word phrases.
   - **Prompting DNA & Model Gear Shifts**: Classifies your prompting style (*Telegraphic Boss*, *Surgical Director*, *Spec Architect*, *Deep Briefer*), breaks down commands vs. questions vs. visual prompts vs. slash moves, and counts mid-session model switches.
+  - **Duality of Prompting & Rapid-Fire Peak**: Puts your shortest 1-word prompt side-by-side with your longest mega-brief, plus stamps your fastest 10-minute prompt burst of the year.
+  - **The Nemesis File**: Crowns the single most-edited boss-fight file you kept coming back to (plus your top 4 runner-up files).
+  - **Red-to-Green Terminal Win Rate**: Parses exit codes from local shell runs to show your green-pass percentage (`exit 0`) vs. non-zero failures debugged back to green.
+  - **Tech Stack DNA**: Automatically fingerprints your top frameworks, runtimes, and tools (React, Node.js, Vite, Tailwind CSS, Electron, Three.js, Python, Docker, SQLite, PostgreSQL, and more) across prompts, commands, and written code.
+  - **The Midnight Prompt**: Pulls the latest hour you stayed up shipping, stamped with exact clock time and the prompt you fired into the dark.
   - **Model Crown & Monthly Evolution**: Detects exact models across Antigravity transcripts and `conversations/*.db` SQLite metadata, plus shows how your top model evolved month by month.
   - **Photographic Memory (Context Cache Savings)**: Calculates your exact Gemini context-cache hit rate and estimated API compute saved through caching, alongside your 1,000-dot percentile field.
   - **Workspace Folder Stack, Tracklist, Watch Dial, Ticket Stub & Thermal Receipt Roll**: Top repositories, most-loaded skills & `/slash` commands, toolbox calls, 24-hour Swiss clock, peak-day boarding pass, and an animated serrated thermal receipt printing `503`/`429` hiccups survived, context window compactions, manners, git commits, subagents, and lines written.
@@ -72,7 +77,7 @@ Add `?demo=1` to the generated HTML URL to preview sample data, or `?mute=1` to 
 
 ## Privacy
 
-Everything runs locally on your computer and nothing is ever uploaded. Your first prompt and workspace names appear inside your local HTML story; exported 1080×1920 PNG share cards omit prompt text completely and hide project names by default unless you toggle them on.
+Everything runs locally on your computer and nothing is ever uploaded. Personal prompts (first prompt, shortest/longest duality, midnight prompt), nemesis filenames, and workspace names appear only inside your local HTML story; exported 1080×1920 PNG share cards omit prompt text and filenames completely and hide project names by default unless you toggle them on.
 
 ## A Note from Gemini
 

@@ -106,7 +106,7 @@ body{display:grid;place-items:center}
   left:3.2cqw;
   right:3.2cqw;
   display:flex;
-  gap:1cqw;
+  gap:.7cqw;
   z-index:50;
 }
 .bar{
@@ -471,6 +471,108 @@ body{display:grid;place-items:center}
   font:700 2.7cqw/1 var(--mono);
 }
 
+/* Duality of Prompting + Rapid-Fire Peak */
+.dual-stack{display:flex;flex-direction:column;gap:2.6cqw;margin-top:3.4cqw}
+.dual-card{border-radius:3.6cqw;padding:4cqw 4.4cqw;display:flex;flex-direction:column;gap:1.4cqw}
+.dual-short{background:#090B11;color:#F8F9FA}
+.dual-long{background:#EAEFF8;color:#0C0E14;border-left:1.3cqw solid #1A73E8}
+.dual-meta{display:flex;justify-content:space-between;align-items:center;font:700 2.35cqw/1 var(--mono);text-transform:uppercase}
+.dual-quote-lg{font-family:var(--display);font-weight:900;font-size:10.5cqw;line-height:.96;letter-spacing:-.025em;overflow-wrap:anywhere}
+.dual-quote-sm{font:500 3.25cqw/1.4 var(--mono);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.burst-stamp{
+  border-radius:3.2cqw;
+  background:#FBBC05;
+  color:#0B0D12;
+  padding:3.4cqw 4.2cqw;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:2.8cqw;
+}
+.burst-stamp b{font-family:var(--display);font-weight:900;font-size:8.2cqw;line-height:.9;font-variant-numeric:tabular-nums;white-space:nowrap}
+.burst-stamp .bs-txt{flex:1;min-width:0}
+.burst-stamp .bs-txt strong{display:block;font-family:var(--display);font-weight:800;font-size:4.2cqw;line-height:1.1}
+.burst-stamp .bs-txt small{display:block;font:700 2.2cqw/1.3 var(--mono);text-transform:uppercase;opacity:.82;margin-top:.5cqw}
+
+/* Nemesis File (Boss Fight Card) */
+.nem-card{
+  background:#090B11;
+  color:#F8F9FA;
+  border-radius:3.8cqw;
+  border-top:1.3cqw solid #EA4335;
+  padding:4.4cqw 4.6cqw;
+  margin-top:3.2cqw;
+  box-shadow:0 3.5cqw 9cqw rgba(0,0,0,.35);
+}
+.nem-file{
+  font-family:var(--mono);
+  font-weight:700;
+  font-size:5.6cqw;
+  line-height:1.15;
+  color:#FFFFFF;
+  overflow-wrap:anywhere;
+}
+.nem-num{display:flex;align-items:baseline;gap:2.4cqw;margin-top:2.2cqw}
+.nem-num b{font-family:var(--display);font-weight:900;font-size:15cqw;line-height:.88;color:#FBBC05;font-variant-numeric:tabular-nums}
+.nem-num span{font:700 2.6cqw/1.25 var(--mono);color:#9DB4D4;text-transform:uppercase}
+
+/* Terminal Win Rate (Red-to-Green) */
+.term-split{
+  display:flex;
+  height:11cqw;
+  border-radius:2.8cqw;
+  overflow:hidden;
+  background:#0C0E14;
+  margin-top:3.8cqw;
+}
+.term-seg{height:100%;width:0;transition:width 1.1s cubic-bezier(.16,1,.3,1)}
+.term-seg.ok{background:#0D5B2B}
+.term-seg.fail{background:#EA4335}
+.term-box{border-radius:3.4cqw;padding:4cqw 4.2cqw}
+.term-box.ok{background:#0D5B2B;color:#FFFFFF}
+.term-box.fail{background:#0C0E14;color:#FFFFFF}
+.term-box b{display:block;font-family:var(--display);font-weight:900;font-size:9.8cqw;line-height:.92;font-variant-numeric:tabular-nums}
+.term-box span{display:block;font:700 2.3cqw/1.28 var(--mono);text-transform:uppercase;margin-top:1cqw}
+
+/* Tech Stack DNA */
+.stack-heroes{display:grid;grid-template-columns:1fr 1fr;gap:2.4cqw;margin-top:3.6cqw}
+.stack-top{
+  background:#0B0D12;
+  color:#FFFFFF;
+  border-radius:3.6cqw;
+  padding:4cqw 3.8cqw;
+  display:flex;
+  flex-direction:column;
+  gap:1.2cqw;
+}
+.stack-top .st-rk{font:700 2.5cqw/1 var(--mono);color:#FBBC05}
+.stack-top b{font-family:var(--display);font-weight:900;font-size:6.4cqw;line-height:1.02;overflow-wrap:anywhere}
+.stack-top small{font:600 2.35cqw/1.2 var(--mono);color:#C8D8F0;margin-top:auto}
+.stack-pills{display:grid;grid-template-columns:1fr 1fr;gap:2cqw;margin-top:2.4cqw}
+.stack-pill{
+  border-radius:2.6cqw;
+  padding:2.8cqw 3.2cqw;
+  background:rgba(11,13,18,.11);
+  border:1.5px solid rgba(11,13,18,.28);
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  gap:1.2cqw;
+}
+.stack-pill b{font-family:var(--display);font-weight:800;font-size:3.8cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stack-pill span{font:700 2.3cqw/1 var(--mono);opacity:.78;flex:none}
+
+/* Midnight Prompt */
+.midnight-time{
+  font-family:var(--display);
+  font-weight:900;
+  font-size:19cqw;
+  line-height:.88;
+  letter-spacing:-.035em;
+  color:#FBBC05;
+  font-variant-numeric:tabular-nums;
+}
+
 /* Ticket / Boarding Pass (Biggest Day) */
 .ticket{
   background:#F5F4F0;
@@ -642,7 +744,7 @@ body{display:grid;place-items:center}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 @media (forced-colors: active){
-  .choice,.folder,.ticket,.receipt-paper,.card-frame,.act-btn,.priv-btn,.swatch,.chrome-btn,.play-btn{
+  .choice,.folder,.ticket,.receipt-paper,.card-frame,.act-btn,.priv-btn,.swatch,.chrome-btn,.play-btn,.dual-card,.burst-stamp,.nem-card,.term-box,.stack-top,.stack-pill{
     border:2px solid ButtonText !important;
   }
 }
@@ -683,7 +785,7 @@ body{display:grid;place-items:center}
 "use strict";
 
 /* ============================== generic sample data (?demo=1) ============================== */
-const DEMO = {"year":2026,"name":"Alex","coverage":{"firstDay":"2026-01-11","lastDay":"2026-12-03","partial":false},"totals":{"sessions":318,"prompts":4610,"replies":41200,"activeHours":284,"minutes":17040,"geminiHours":396,"activeDays":164,"longestStreak":27,"streakEnd":"2026-05-18","tokens":8420000000,"input":164000000,"output":34800000,"cacheRead":8221200000,"geminiWords":1260000,"thinkingWords":3540000,"thinkingSteps":14200,"maxThoughtWords":4280,"thinkingRatio":2.8,"timeDilation":1.39,"actionsPerPrompt":18.4,"maxAutoRun":194,"maxAutoProject":"launch-studio","avgPromptWords":42,"promptWords":138000,"linesWritten":348000,"filesTouched":3290,"subagents":312,"commits":342,"pushes":180,"webSearches":520,"webFetches":74,"toolCalls":64200,"projects":16,"medianSessionMin":26,"chats":0,"codeSessions":318,"modelSwitches":186,"multimodalPrompts":264,"mediaUploads":340,"browserActions":192,"artifactsCreated":245,"plansCreated":38,"voiceChats":6,"cacheHitRate":96.2},"promptDna":{"style":"Surgical Director","avgWords":42,"commands":0.74,"questions":0.21,"multimodal":0.16,"slash":0.06},"value":{"usd":1180,"cacheSavedUsd":4120,"perActiveDay":12.4,"topPct":15},"models":[{"name":"Gemini 4 Hydrogen","msgs":19200,"share":0.47,"usd":610},{"name":"Gemini 3.8 Flash","msgs":13400,"share":0.33,"usd":260},{"name":"Gemini 4 Neon","msgs":5200,"share":0.13,"usd":195},{"name":"Gemini 4 Carbon","msgs":2100,"share":0.05,"usd":80},{"name":"Gemini 3.6 Flash","msgs":1300,"share":0.02,"usd":35}],"modelTimeline":[{"month":"2026-02","top":"Gemini 3 Flash","share":0.76,"msgs":1900},{"month":"2026-05","top":"Gemini 3.8 Flash","share":0.68,"msgs":6800},{"month":"2026-08","top":"Gemini 3.8 Flash","share":0.61,"msgs":9400},{"month":"2026-10","top":"Gemini 4 Neon","share":0.52,"msgs":8200},{"month":"2026-12","top":"Gemini 4 Hydrogen","share":0.84,"msgs":10400}],"projects":[{"name":"launch-studio","hours":118.4,"sessions":82,"prompts":1480},{"name":"api-worker","hours":64.2,"sessions":51,"prompts":860},{"name":"docs-engine","hours":41.5,"sessions":36,"prompts":510},{"name":"cli-toolkit","hours":24.8,"sessions":21,"prompts":280},{"name":"notes-app","hours":14.2,"sessions":12,"prompts":140}],"skills":[{"name":"frontend-craft","count":72},{"name":"web-guidance","count":54},{"name":"code-audit","count":38},{"name":"db-migrations","count":21},{"name":"deploy-check","count":15}],"slash":[{"name":"plan","count":29},{"name":"grill-me","count":21},{"name":"goal","count":14},{"name":"boost","count":9}],"tools":[{"name":"Read File","count":22400},{"name":"Run Command","count":17600},{"name":"Edit File","count":10900},{"name":"Write File","count":4800},{"name":"Grep Search","count":3200},{"name":"MCP","count":2100}],"mcp":[{"name":"github","count":820},{"name":"vercel","count":540},{"name":"postgres","count":390}],"agentTypes":[{"name":"explorer","count":124},{"name":"browser","count":86},{"name":"reviewer","count":52}],"langs":[{"name":"TypeScript","share":0.44},{"name":"Python","share":0.23},{"name":"JavaScript","share":0.13},{"name":"CSS","share":0.09},{"name":"Markdown","share":0.07},{"name":"Shell","share":0.04}],"useCases":[{"name":"Building apps & sites","share":0.45},{"name":"Fixing bugs","share":0.18},{"name":"Automation & agents","share":0.14},{"name":"Design & media","share":0.11},{"name":"DevOps & setup","share":0.07},{"name":"Research & learning","share":0.05}],"topWords":[{"name":"design","count":184},{"name":"component","count":142},{"name":"animation","count":126},{"name":"layout","count":112},{"name":"optimize","count":98},{"name":"sidebar","count":87},{"name":"deploy","count":79},{"name":"clean","count":74},{"name":"preview","count":68}],"topPhrases":[{"name":"clean layout","count":24},{"name":"dark mode","count":19},{"name":"fast preview","count":15}],"clock":{"hours":[26,10,4,1,1,2,9,38,145,280,360,390,310,350,420,440,390,320,280,310,395,465,340,120],"peakHour":21,"peakLabel":"9 PM","label":"Night Owl"},"weekdays":[380,680,820,760,910,610,450],"heat":{},"biggestDay":{"date":"2026-08-19","prompts":162,"hours":8.6,"geminiHours":14.1,"sessions":8},"longestSession":{"project":"launch-studio","minutes":412,"date":"2026-10-14","prompts":78},"receipts":{"goodCatch":24,"absolutelyRight":6,"please":118,"thanks":84,"sorry":8,"swears":12,"pushback":52,"interrupts":28,"overloaded":96,"checkpoints":178,"allCaps":7,"questions":1090,"wow":39},"firstPrompt":{"date":"2026-01-11","text":"help me design a fast local-first developer CLI with live previews","project":"launch-studio"},"personality":{"key":"architect","name":"The Architect","tagline":"You came to build, and you built a lot.","desc":"Most of your Gemini time went into creating things: new files, big edits, whole systems. You think in blueprints and let Gemini lay the bricks.","colors":["#0F4CFF","#6BE4FF"],"runnerUp":"The Shipper","code":"BDOM","legend":[{"letter":"B","word":"Builder"},{"letter":"D","word":"Delegator"},{"letter":"O","word":"Owl"},{"letter":"M","word":"Marathon"}],"traits":[{"label":"Builder","value":.72},{"label":"Night owl","value":.48},{"label":"Orchestrator","value":.58},{"label":"Marathoner","value":.44}]}};
+const DEMO = {"year":2026,"name":"Alex","coverage":{"firstDay":"2026-01-11","lastDay":"2026-12-03","partial":false},"totals":{"sessions":318,"prompts":4610,"replies":41200,"activeHours":284,"minutes":17040,"geminiHours":396,"activeDays":164,"longestStreak":27,"streakEnd":"2026-05-18","tokens":8420000000,"input":164000000,"output":34800000,"cacheRead":8221200000,"geminiWords":1260000,"thinkingWords":3540000,"thinkingSteps":14200,"maxThoughtWords":4280,"thinkingRatio":2.8,"timeDilation":1.39,"actionsPerPrompt":18.4,"maxAutoRun":194,"maxAutoProject":"launch-studio","avgPromptWords":42,"promptWords":138000,"linesWritten":348000,"filesTouched":3290,"subagents":312,"commits":342,"pushes":180,"webSearches":520,"webFetches":74,"toolCalls":64200,"projects":16,"medianSessionMin":26,"chats":0,"codeSessions":318,"modelSwitches":186,"multimodalPrompts":264,"mediaUploads":340,"browserActions":192,"artifactsCreated":245,"plansCreated":38,"voiceChats":6,"cacheHitRate":96.2},"promptDna":{"style":"Surgical Director","avgWords":42,"commands":0.74,"questions":0.21,"multimodal":0.16,"slash":0.06},"value":{"usd":1180,"cacheSavedUsd":4120,"perActiveDay":12.4,"topPct":15},"models":[{"name":"Gemini 4 Hydrogen","msgs":19200,"share":0.47,"usd":610},{"name":"Gemini 3.8 Flash","msgs":13400,"share":0.33,"usd":260},{"name":"Gemini 4 Neon","msgs":5200,"share":0.13,"usd":195},{"name":"Gemini 4 Carbon","msgs":2100,"share":0.05,"usd":80},{"name":"Gemini 3.6 Flash","msgs":1300,"share":0.02,"usd":35}],"modelTimeline":[{"month":"2026-02","top":"Gemini 3 Flash","share":0.76,"msgs":1900},{"month":"2026-05","top":"Gemini 3.8 Flash","share":0.68,"msgs":6800},{"month":"2026-08","top":"Gemini 3.8 Flash","share":0.61,"msgs":9400},{"month":"2026-10","top":"Gemini 4 Neon","share":0.52,"msgs":8200},{"month":"2026-12","top":"Gemini 4 Hydrogen","share":0.84,"msgs":10400}],"projects":[{"name":"launch-studio","hours":118.4,"sessions":82,"prompts":1480},{"name":"api-worker","hours":64.2,"sessions":51,"prompts":860},{"name":"docs-engine","hours":41.5,"sessions":36,"prompts":510},{"name":"cli-toolkit","hours":24.8,"sessions":21,"prompts":280},{"name":"notes-app","hours":14.2,"sessions":12,"prompts":140}],"skills":[{"name":"frontend-craft","count":72},{"name":"web-guidance","count":54},{"name":"code-audit","count":38},{"name":"db-migrations","count":21},{"name":"deploy-check","count":15}],"slash":[{"name":"plan","count":29},{"name":"grill-me","count":21},{"name":"goal","count":14},{"name":"boost","count":9}],"tools":[{"name":"Read File","count":22400},{"name":"Run Command","count":17600},{"name":"Edit File","count":10900},{"name":"Write File","count":4800},{"name":"Grep Search","count":3200},{"name":"MCP","count":2100}],"mcp":[{"name":"github","count":820},{"name":"vercel","count":540},{"name":"postgres","count":390}],"agentTypes":[{"name":"explorer","count":124},{"name":"browser","count":86},{"name":"reviewer","count":52}],"langs":[{"name":"TypeScript","share":0.44},{"name":"Python","share":0.23},{"name":"JavaScript","share":0.13},{"name":"CSS","share":0.09},{"name":"Markdown","share":0.07},{"name":"Shell","share":0.04}],"useCases":[{"name":"Building apps & sites","share":0.45},{"name":"Fixing bugs","share":0.18},{"name":"Automation & agents","share":0.14},{"name":"Design & media","share":0.11},{"name":"DevOps & setup","share":0.07},{"name":"Research & learning","share":0.05}],"topWords":[{"name":"design","count":184},{"name":"component","count":142},{"name":"animation","count":126},{"name":"layout","count":112},{"name":"optimize","count":98},{"name":"sidebar","count":87},{"name":"deploy","count":79},{"name":"clean","count":74},{"name":"preview","count":68}],"topPhrases":[{"name":"clean layout","count":24},{"name":"dark mode","count":19},{"name":"fast preview","count":15}],"nemesisFiles":[{"name":"EditorCanvas.tsx","count":184},{"name":"api/router.ts","count":112},{"name":"ThemeEngine.css","count":89},{"name":"cli/index.mjs","count":67},{"name":"PreviewPane.tsx","count":54}],"techStack":[{"name":"React","count":4120},{"name":"Node.js","count":3680},{"name":"Vite","count":1490},{"name":"Tailwind CSS","count":1120},{"name":"Python","count":840},{"name":"PostgreSQL","count":510},{"name":"Docker","count":320},{"name":"Playwright / Vitest","count":260}],"terminalStats":{"ok":4218,"fail":482,"total":4700,"winRate":89.7},"rapidFire":{"count":14,"date":"2026-08-19","timeLabel":"9:42 PM"},"duality":{"shortest":{"words":1,"text":"ship","date":"2026-09-04"},"longest":{"words":3420,"text":"refactor the entire preview pipeline so hot reloads keep scroll state, stream build errors inline, and isolate worker restarts without dropping tabs","date":"2026-05-12"}},"latePrompt":{"date":"2026-10-14","timeLabel":"1:47 AM","text":"why is the sidebar 2px off only when the window is half width","project":"launch-studio","afterMidnight":true},"clock":{"hours":[26,10,4,1,1,2,9,38,145,280,360,390,310,350,420,440,390,320,280,310,395,465,340,120],"peakHour":21,"peakLabel":"9 PM","label":"Night Owl"},"weekdays":[380,680,820,760,910,610,450],"heat":{},"biggestDay":{"date":"2026-08-19","prompts":162,"hours":8.6,"geminiHours":14.1,"sessions":8},"longestSession":{"project":"launch-studio","minutes":412,"date":"2026-10-14","prompts":78},"receipts":{"goodCatch":24,"absolutelyRight":6,"please":118,"thanks":84,"sorry":8,"swears":12,"pushback":52,"interrupts":28,"overloaded":96,"checkpoints":178,"allCaps":7,"questions":1090,"wow":39},"firstPrompt":{"date":"2026-01-11","text":"help me design a fast local-first developer CLI with live previews","project":"launch-studio"},"personality":{"key":"architect","name":"The Architect","tagline":"You came to build, and you built a lot.","desc":"Most of your Gemini time went into creating things: new files, big edits, whole systems. You think in blueprints and let Gemini lay the bricks.","colors":["#0F4CFF","#6BE4FF"],"runnerUp":"The Shipper","code":"BDOM","legend":[{"letter":"B","word":"Builder"},{"letter":"D","word":"Delegator"},{"letter":"O","word":"Owl"},{"letter":"M","word":"Marathon"}],"traits":[{"label":"Builder","value":.72},{"label":"Night owl","value":.48},{"label":"Orchestrator","value":.58},{"label":"Marathoner","value":.44}]}};
 (function seedDemoHeat(){const d=new Date(2026,0,11);for(let i=0;i<320;i++){const r=Math.sin(i*1.65)*.5+.5;if(r>.33){DEMO.heat[d.toISOString().slice(0,10)]=Math.round(r*60)}d.setDate(d.getDate()+1)}})();
 
 const rawText = document.getElementById('wrapped-data').textContent.trim();
@@ -1410,6 +1512,39 @@ if (D.promptDna) {
   });
 }
 
+// 7e. Duality of Prompting & Rapid-Fire Peak
+if (D.duality || (D.rapidFire && D.rapidFire.count >= 5)) {
+  const du = D.duality, rf = D.rapidFire && D.rapidFire.count >= 5 ? D.rapidFire : null;
+  add({
+    id: 'duality', title: 'Prompt duality', theme: 'chalk', dur: 9000, energy: 3,
+    html: () => `
+      <div class="content">
+        <h2 class="h2 a" style="--d:.08s">${du ? `From <span style="color:#1254B3">${plural(du.shortest.words, 'word')}</span> to <span style="color:#1254B3">${fmt(du.longest.words)}</span>.` : `${fmt(rf.count)} prompts in ten minutes.`}</h2>
+        ${du ? `
+        <div class="dual-stack">
+          <div class="dual-card dual-short snap" style="--d:.24s">
+            <div class="dual-meta" style="color:#7CC4FA"><span>Shortest prompt · ${plural(du.shortest.words, 'word')}</span><span>${dateLong(du.shortest.date)}</span></div>
+            <div class="dual-quote-lg">"${esc(du.shortest.text)}"</div>
+          </div>
+          <div class="dual-card dual-long wipe" style="--d:.46s">
+            <div class="dual-meta" style="color:#1254B3"><span>Longest brief · ${fmt(du.longest.words)} words</span><span>${dateLong(du.longest.date)}</span></div>
+            <div class="dual-quote-sm">"${esc(du.longest.text)}${du.longest.text.length >= 145 ? '...' : ''}"</div>
+          </div>
+        </div>` : ''}
+        <div class="spacer"></div>
+        ${rf ? `
+        <div class="burst-stamp snap" style="--d:.78s">
+          <b data-count="${rf.count}">${fmt(rf.count)}</b>
+          <div class="bs-txt">
+            <strong>prompts in 10 minutes</strong>
+            <small>Rapid-fire peak · ${dateLong(rf.date)} at ${esc(rf.timeLabel)}</small>
+          </div>
+        </div>` : ''}
+        <div class="foot a" style="--d:1.0s">Private to your local story. Never placed on your share card.</div>
+      </div>`,
+  });
+}
+
 // 8-9. Top Model Tease + Crown & Monthly Evolution
 if (topModel) {
   add({
@@ -1463,6 +1598,34 @@ if ((D.projects || []).length > 1) {
               </span>
             </div>`).join('')}
         </div>
+      </div>`,
+  });
+}
+
+// 10a. The Nemesis File — Most Edited Boss Fight
+if ((D.nemesisFiles || []).length) {
+  const nf = D.nemesisFiles.slice(0, 5);
+  const topF = nf[0];
+  const restF = nf.slice(1);
+  const maxE = topF.count || 1;
+  add({
+    id: 'nemesis', title: 'The nemesis file', theme: 'indigo', dur: 8800, energy: 3,
+    html: () => `
+      <div class="content">
+        <h2 class="h2 a" style="--d:.08s">One file refused to stay finished.</h2>
+        <div class="nem-card snap" style="--d:.24s">
+          <div class="nem-file">${esc(topF.name)}</div>
+          <div class="nem-num">
+            <b data-count="${topF.count}">${fmt(topF.count)}</b>
+            <span>edits logged<br>in ${YEAR}</span>
+          </div>
+        </div>
+        ${restF.length ? `
+        <div class="bars-list a mt3" style="--d:.58s">
+          ${restF.map((f, i) => `<div class="brow" style="grid-template-columns:46cqw 1fr 11cqw"><span class="bl" style="font-family:var(--mono);font-size:2.75cqw">${esc(f.name)}</span><span class="bt"><span class="bf" data-w="${Math.max(8, Math.round(f.count / maxE * 100))}" style="background:${i === 0 ? '#FBBC05' : '#7CC4FA'}"></span></span><span class="bv">${fmt(f.count)}</span></div>`).join('')}
+        </div>` : ''}
+        <div class="spacer"></div>
+        <div class="foot a" style="--d:1.0s;color:#DCE6FF">Your #1 repeat boss fight. Local-only—never shown on your share card.</div>
       </div>`,
   });
 }
@@ -1532,6 +1695,30 @@ if ((D.tools || []).length) {
   });
 }
 
+// 12b. Red-to-Green — Terminal Win Rate
+if (D.terminalStats && D.terminalStats.total >= 5) {
+  const ts = D.terminalStats;
+  const okW = Math.max(4, Math.min(96, ts.winRate));
+  const failW = Math.max(4, 100 - okW);
+  add({
+    id: 'terminal', title: 'Terminal win rate', theme: 'chalk', dur: 8400, energy: 3,
+    html: () => `
+      <div class="content">
+        <h2 class="h1 a" style="--d:.08s"><span style="color:#0D5B2B">${ts.winRate}%</span> of your commands exited green.</h2>
+        <div class="term-split a" aria-hidden="true" style="--d:.28s">
+          <span class="term-seg ok" data-w="${okW.toFixed(1)}"></span>
+          <span class="term-seg fail" data-w="${failW.toFixed(1)}"></span>
+        </div>
+        <div class="stat-pair a mt3" style="--d:.5s">
+          <div class="term-box ok"><b data-count="${ts.ok}">${fmt(ts.ok)}</b><span style="color:#B9F6CA">Exit 0 · Green passes</span></div>
+          <div class="term-box fail"><b data-count="${ts.fail}">${fmt(ts.fail)}</b><span style="color:#FF8A80">Non-zero · Debugged</span></div>
+        </div>
+        <div class="spacer"></div>
+        <div class="h3 a" style="--d:.85s">${fmt(ts.total)} shell runs watched in ${YEAR}. Every red exit was just fuel for the next green build.</div>
+      </div>`,
+  });
+}
+
 // 13. Genres & Code Languages
 if ((D.langs || []).length || (D.useCases || []).length) {
   const L = (D.langs || []).slice(0, 6);
@@ -1549,6 +1736,35 @@ if ((D.langs || []).length || (D.useCases || []).length) {
         </div>` : ''}
         <div class="spacer"></div>
         ${U.length ? `<div class="body a" style="--d:1.0s">Top mission genre: <b>${esc(U[0].name)}</b> (${pct(U[0].share)}).</div>` : ''}
+      </div>`,
+  });
+}
+
+// 13b. Your Tech Stack DNA
+if ((D.techStack || []).length >= 3) {
+  const st = D.techStack.slice(0, 8);
+  add({
+    id: 'stack', title: 'Tech stack DNA', theme: 'cadmium', dur: 8400, energy: 3,
+    html: () => `
+      <div class="content">
+        <h2 class="h2 a" style="--d:.08s;font-size:9.2cqw">Built on ${esc(st[0].name)} &amp; ${esc(st[1].name)}.</h2>
+        <div class="stack-heroes">
+          ${st.slice(0, 2).map((x, i) => `
+            <div class="stack-top snap" style="--d:${.24 + i * .12}s">
+              <span class="st-rk">#0${i + 1} STACK</span>
+              <b>${esc(x.name)}</b>
+              <small>${fmt(x.count)} signals</small>
+            </div>`).join('')}
+        </div>
+        <div class="stack-pills">
+          ${st.slice(2, 8).map((x, i) => `
+            <div class="stack-pill wipe" style="--d:${.5 + i * .07}s">
+              <b>${esc(x.name)}</b>
+              <span>${short(x.count)}</span>
+            </div>`).join('')}
+        </div>
+        <div class="spacer"></div>
+        <div class="foot a" style="--d:1.05s">Detected across commands, file paths, and code written in ${YEAR}.</div>
       </div>`,
   });
 }
@@ -1585,6 +1801,26 @@ if ((D.langs || []).length || (D.useCases || []).length) {
         </svg>
         <div class="spacer"></div>
         <div class="h3 a" style="--d:1.1s">Busiest day of the week: <span style="color:#6BE4FF">${topDay}</span>.</div>
+      </div>`,
+  });
+}
+
+// 14b. The Midnight Prompt — Latest Hour Logged
+if (D.latePrompt) {
+  const lp = D.latePrompt;
+  add({
+    id: 'midnight', title: 'Late-night log', theme: 'indigo', dur: 8600, energy: 2,
+    html: () => `
+      <div class="content">
+        <h2 class="h2 a" style="--d:.08s">${lp.afterMidnight ? 'Still shipping after midnight.' : 'Burning the late-night oil.'}</h2>
+        <div class="midnight-time snap mt2" style="--d:.24s">${esc(lp.timeLabel)}</div>
+        <div class="mono a mt1" style="--d:.38s;font-size:2.7cqw;font-weight:700;color:#DCE6FF">${dateLong(lp.date).toUpperCase()}${lp.project && lp.project !== 'General' ? ' &#183; ' + esc(lp.project).toUpperCase() : ''}</div>
+        <div class="cmd-card a mt3" style="--d:.56s">
+          <div class="cmd-head"><span>Latest hour logged</span><span>${esc(lp.timeLabel)}</span></div>
+          <div class="cmd-body" style="min-height:22cqw"><span style="color:#FBBC05">&gt; </span>"${esc(lp.text)}"</div>
+        </div>
+        <div class="spacer"></div>
+        <div class="foot a" style="--d:.95s;color:#DCE6FF">Local-only memory. Never included on your exported share card.</div>
       </div>`,
   });
 }

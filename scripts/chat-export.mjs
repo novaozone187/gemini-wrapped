@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
-import { GAP_CAP_MS, categorize, dayKey, inc, newAgg, scorePrompt, scoreReply } from './common.mjs';
+import { GAP_CAP_MS, categorize, dayKey, inc, newAgg, scorePrompt, scoreReply, scoreTech } from './common.mjs';
 
 function readZip(file) {
   const buf = fs.readFileSync(file);
@@ -179,9 +179,20 @@ export function scanChatExport(input, year) {
         A.hours[d.getHours()]++; A.weekdays[d.getDay()]++;
         inc(A.entrypoints, 'gemini.google.com');
         const words = scorePrompt(A, it.prompt);
+        A.promptTimes.push(it.ts);
+        scoreTech(A.stack, it.prompt.slice(0, 1500), 1);
+        const flat = it.prompt.replace(/\s+/g, ' ').trim();
         if (sPrompts <= 3) sText += ' ' + it.prompt.slice(0, 1500);
-        if (!A.firstPrompt || it.ts < A.firstPrompt.ts) A.firstPrompt = { ts: it.ts, text: it.prompt.replace(/\s+/g, ' ').slice(0, 160), project: 'the Gemini app' };
-        if (!A.longestPrompt || words > A.longestPrompt.words) A.longestPrompt = { ts: it.ts, words };
+        if (!A.firstPrompt || it.ts < A.firstPrompt.ts) A.firstPrompt = { ts: it.ts, text: flat.slice(0, 160), project: 'the Gemini app' };
+        if (!A.longestPrompt || words > A.longestPrompt.words) A.longestPrompt = { ts: it.ts, words, text: flat.slice(0, 160) };
+        if (words >= 1 && flat.length >= 2 && flat.length <= 40 && !flat.startsWith('/') && (!A.shortestPrompt || words < A.shortestPrompt.words || (words === A.shortestPrompt.words && flat.length < A.shortestPrompt.text.length))) {
+          A.shortestPrompt = { ts: it.ts, words, text: flat };
+        }
+        const hr = d.getHours(), mn = d.getMinutes();
+        const nightRank = hr < 5 ? (hr + 24) * 60 + mn : hr >= 22 ? hr * 60 + mn : -1;
+        if (nightRank >= 0 && flat.length >= 4 && !flat.startsWith('/') && (!A.latePrompt || nightRank > A.latePrompt.rank)) {
+          A.latePrompt = { ts: it.ts, rank: nightRank, hour: hr, minute: mn, text: flat.slice(0, 150), project: 'the Gemini app' };
+        }
       }
       if (it.reply) {
         chat.messages++; sMsgs++; A.assistantTurns++; day(dk).msgs++;
@@ -230,9 +241,20 @@ export function scanChatExport(input, year) {
           A.hours[d.getHours()]++; A.weekdays[d.getDay()]++;
           inc(A.entrypoints, 'gemini.google.com');
           const words = scorePrompt(A, it.prompt);
+          A.promptTimes.push(it.ts);
+          scoreTech(A.stack, it.prompt.slice(0, 1500), 1);
+          const flat = it.prompt.replace(/\s+/g, ' ').trim();
           if (sPrompts <= 3) sText += ' ' + it.prompt.slice(0, 1500);
-          if (!A.firstPrompt || it.ts < A.firstPrompt.ts) A.firstPrompt = { ts: it.ts, text: it.prompt.replace(/\s+/g, ' ').slice(0, 160), project: 'the Gemini app' };
-          if (!A.longestPrompt || words > A.longestPrompt.words) A.longestPrompt = { ts: it.ts, words };
+          if (!A.firstPrompt || it.ts < A.firstPrompt.ts) A.firstPrompt = { ts: it.ts, text: flat.slice(0, 160), project: 'the Gemini app' };
+          if (!A.longestPrompt || words > A.longestPrompt.words) A.longestPrompt = { ts: it.ts, words, text: flat.slice(0, 160) };
+          if (words >= 1 && flat.length >= 2 && flat.length <= 40 && !flat.startsWith('/') && (!A.shortestPrompt || words < A.shortestPrompt.words || (words === A.shortestPrompt.words && flat.length < A.shortestPrompt.text.length))) {
+            A.shortestPrompt = { ts: it.ts, words, text: flat };
+          }
+          const hr = d.getHours(), mn = d.getMinutes();
+          const nightRank = hr < 5 ? (hr + 24) * 60 + mn : hr >= 22 ? hr * 60 + mn : -1;
+          if (nightRank >= 0 && flat.length >= 4 && !flat.startsWith('/') && (!A.latePrompt || nightRank > A.latePrompt.rank)) {
+            A.latePrompt = { ts: it.ts, rank: nightRank, hour: hr, minute: mn, text: flat.slice(0, 150), project: 'the Gemini app' };
+          }
         }
         if (it.reply) { chat.messages++; sMsgs++; A.assistantTurns++; day(dk).msgs++; scoreReply(A, it.reply); }
       }
@@ -266,9 +288,20 @@ export function scanChatExport(input, year) {
             A.hours[d.getHours()]++; A.weekdays[d.getDay()]++;
             inc(A.entrypoints, 'gemini.google.com');
             const words = scorePrompt(A, text);
+            A.promptTimes.push(ts);
+            scoreTech(A.stack, text.slice(0, 1500), 1);
+            const flat = text.replace(/\s+/g, ' ').trim();
             if (S.textPrompts < 3) { S.text += ' ' + text.slice(0, 1500); S.textPrompts++; }
-            if (!A.firstPrompt || ts < A.firstPrompt.ts) A.firstPrompt = { ts, text: text.replace(/\s+/g, ' ').slice(0, 160), project: 'the Gemini app' };
-            if (!A.longestPrompt || words > A.longestPrompt.words) A.longestPrompt = { ts, words };
+            if (!A.firstPrompt || ts < A.firstPrompt.ts) A.firstPrompt = { ts, text: flat.slice(0, 160), project: 'the Gemini app' };
+            if (!A.longestPrompt || words > A.longestPrompt.words) A.longestPrompt = { ts, words, text: flat.slice(0, 160) };
+            if (words >= 1 && flat.length >= 2 && flat.length <= 40 && !flat.startsWith('/') && (!A.shortestPrompt || words < A.shortestPrompt.words || (words === A.shortestPrompt.words && flat.length < A.shortestPrompt.text.length))) {
+              A.shortestPrompt = { ts, words, text: flat };
+            }
+            const hr = d.getHours(), mn = d.getMinutes();
+            const nightRank = hr < 5 ? (hr + 24) * 60 + mn : hr >= 22 ? hr * 60 + mn : -1;
+            if (nightRank >= 0 && flat.length >= 4 && !flat.startsWith('/') && (!A.latePrompt || nightRank > A.latePrompt.rank)) {
+              A.latePrompt = { ts, rank: nightRank, hour: hr, minute: mn, text: flat.slice(0, 150), project: 'the Gemini app' };
+            }
           } else if (role === 'model' || role === 'assistant' || role === 'gemini') {
             chat.messages++; S.msgs++; A.assistantTurns++; day(dk).msgs++;
             if (text) scoreReply(A, text);
